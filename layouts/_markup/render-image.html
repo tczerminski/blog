@@ -1,0 +1,18 @@
+{{- /*
+  An SVG with a "-dark" sibling in static/ (chart.svg + chart-dark.svg) is
+  emitted twice, and assets/css/charts.css shows the one that matches the
+  colour scheme. Every other image renders as Hugo's default would.
+*/ -}}
+{{- $src := .Destination -}}
+{{- $dark := "" -}}
+{{- if strings.HasSuffix $src ".svg" -}}
+  {{- $candidate := strings.TrimSuffix ".svg" $src | printf "%s-dark.svg" -}}
+  {{- if fileExists (path.Join "static" $candidate) -}}
+    {{- $dark = $candidate -}}
+  {{- end -}}
+{{- end -}}
+{{- if $dark -}}
+<img class="chart-light" src="{{ $src | safeURL }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }}><img class="chart-dark" src="{{ $dark | safeURL }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }}>
+{{- else -}}
+<img src="{{ $src | safeURL }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }}>
+{{- end -}}

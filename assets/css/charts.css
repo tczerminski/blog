@@ -1,0 +1,10 @@
+/* Charts come in a light and a dark variant (layouts/_markup/render-image.html).
+   hugo-coder's script puts colorscheme-light or colorscheme-dark on <body>;
+   the media query covers colorscheme-auto before (or without) the script. */
+.chart-dark { display: none; }
+body.colorscheme-dark .chart-light { display: none; }
+body.colorscheme-dark .chart-dark { display: inline; }
+@media (prefers-color-scheme: dark) {
+  body.colorscheme-auto .chart-light { display: none; }
+  body.colorscheme-auto .chart-dark { display: inline; }
+}

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 574" width="360" height="574" role="img">
+<title>Three closures made in a loop over "versions", "states" and "events" all point at one variable, lane, so called after the loop each returns "events"; with a default argument, lambda lane=lane: lane, each keeps the value of its own turn and they return versions, states, events</title>
+<style>
+text { font-family: 'DejaVu Sans', 'Bitstream Vera Sans', Verdana, Arial, Helvetica, sans-serif; fill: #e6e6e6; font-size: 13px; }
+.mono { font-family: 'DejaVu Sans Mono', Menlo, Consolas, monospace; white-space: pre; }
+.muted { fill: #b0b0b0; }
+.box { fill: #2a2a2a; stroke: #b0b0b0; stroke-width: 1.2; }
+.cell { fill: #4a3326; stroke: #ff9a5c; stroke-width: 2; }
+.val { font-family: 'DejaVu Sans Mono', Menlo, Consolas, monospace; font-size: 15px; font-weight: bold; fill: #ff9a5c; }
+.chip { fill: #2a2a2a; stroke: #ff9a5c; stroke-width: 1.5; }
+.bad { fill: #ff7b6b; font-weight: bold; }
+.badline { fill: none; stroke: #ff7b6b; stroke-width: 2; stroke-dasharray: 5 3; }
+.good { fill: #6cc58f; font-weight: bold; }
+.ptr { stroke: #ff9a5c; stroke-width: 2; fill: none; marker-end: url(#ap); }
+.sep { stroke: #3a3a3a; stroke-width: 1.5; }
+.lit { fill: #4a3326; stroke: #ffb07f; stroke-width: 2; }
+.num { font-weight: bold; fill: #ff9a5c; }
+@keyframes h0 { 0.00%, 19.50% { opacity: 1; } 20.00%, 100% { opacity: 0; } }
+.h0 { opacity: 0; animation: h0 15s infinite; }
+@keyframes h1 { 0%, 19.99% { opacity: 0; } 20.50%, 39.50% { opacity: 1; } 40.00%, 100% { opacity: 0; } }
+.h1 { opacity: 0; animation: h1 15s infinite; }
+@keyframes h2 { 0%, 39.99% { opacity: 0; } 40.50%, 59.50% { opacity: 1; } 60.00%, 100% { opacity: 0; } }
+.h2 { opacity: 0; animation: h2 15s infinite; }
+@keyframes h3 { 0%, 59.99% { opacity: 0; } 60.50%, 79.50% { opacity: 1; } 80.00%, 100% { opacity: 0; } }
+.h3 { opacity: 0; animation: h3 15s infinite; }
+@keyframes h4 { 0%, 79.99% { opacity: 0; } 80.50%, 100% { opacity: 1; } }
+.h4 { opacity: 1; animation: h4 15s infinite; }
+@keyframes c0 { 0%, 100% { opacity: 1; } }
+.c0 { opacity: 1; animation: c0 15s infinite; }
+@keyframes c1 { 0%, 19.99% { opacity: 0; } 20.50%, 100% { opacity: 1; } }
+.c1 { opacity: 1; animation: c1 15s infinite; }
+@keyframes c2 { 0%, 39.99% { opacity: 0; } 40.50%, 100% { opacity: 1; } }
+.c2 { opacity: 1; animation: c2 15s infinite; }
+@keyframes v0 { 0.00%, 19.50% { opacity: 1; } 20.00%, 100% { opacity: 0; } }
+.v0 { opacity: 0; animation: v0 15s infinite; }
+@keyframes v1 { 0%, 19.99% { opacity: 0; } 20.50%, 39.50% { opacity: 1; } 40.00%, 100% { opacity: 0; } }
+.v1 { opacity: 0; animation: v1 15s infinite; }
+@keyframes v2 { 0%, 39.99% { opacity: 0; } 40.50%, 100% { opacity: 1; } }
+.v2 { opacity: 1; animation: v2 15s infinite; }
+@keyframes called { 0%, 59.99% { opacity: 0; } 60.50%, 100% { opacity: 1; } }
+.called { opacity: 1; animation: called 15s infinite; }
+@keyframes fix { 0%, 79.99% { opacity: 0; } 80.50%, 100% { opacity: 1; } }
+.fix { opacity: 1; animation: fix 15s infinite; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<rect width="360" height="574" fill="#212121"/>
+<defs><marker id="ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff9a5c"/></marker></defs>
+<text x="180.0" y="26" text-anchor="middle" font-size="16" font-weight="bold">Three closures, one variable</text>
+<text x="14" y="54" class="mono">for lane in ["versions", ...]:</text>
+<text x="14" y="72" class="mono" xml:space="preserve">    closures.append(lambda: lane)</text>
+<text x="214" y="120" class="muted">the loop's variable</text>
+<rect class="cell" x="214" y="128" width="132" height="46" rx="8"/>
+<text x="226" y="146" class="mono muted">lane</text>
+<text x="280" y="166" text-anchor="middle" class="val v0">"versions"</text>
+<text x="280" y="166" text-anchor="middle" class="val v1">"states"</text>
+<text x="280" y="166" text-anchor="middle" class="val v2">"events"</text>
+<g class="c0"><rect class="box" x="14" y="92" width="124" height="34" rx="7"/><text x="76" y="114" text-anchor="middle" class="mono">lambda #1</text><path class="ptr" d="M140 109 L210 143"/></g>
+<g class="c1"><rect class="box" x="14" y="134" width="124" height="34" rx="7"/><text x="76" y="156" text-anchor="middle" class="mono">lambda #2</text><path class="ptr" d="M140 151 L210 151"/></g>
+<g class="c2"><rect class="box" x="14" y="176" width="124" height="34" rx="7"/><text x="76" y="198" text-anchor="middle" class="mono">lambda #3</text><path class="ptr" d="M140 193 L210 159"/></g>
+<g class="called"><text x="14" y="234" class="muted">called after the loop:</text>
+<rect class="chip" x="14" y="244" width="104" height="28" rx="6"/><text x="66" y="263" text-anchor="middle" class="mono">#1 "events"</text>
+<rect class="chip" x="126" y="244" width="104" height="28" rx="6"/><text x="178" y="263" text-anchor="middle" class="mono">#2 "events"</text>
+<rect class="chip" x="238" y="244" width="104" height="28" rx="6"/><text x="290" y="263" text-anchor="middle" class="mono">#3 "events"</text>
+</g>
+<line class="sep" x1="14" y1="292" x2="346" y2="292"/>
+<text x="14" y="316" font-weight="bold">The fix: a default, evaluated at def</text>
+<g class="fix"><text x="14" y="340" class="mono">lambda lane=lane: lane</text>
+<rect class="box" x="14" y="354" width="104" height="48" rx="7"/><text x="66" y="373" text-anchor="middle" class="mono">#1 lane=</text><text x="66" y="393" text-anchor="middle" class="val">"versions"</text><text x="66" y="424" text-anchor="middle" class="good">→ versions</text>
+<rect class="box" x="126" y="354" width="104" height="48" rx="7"/><text x="178" y="373" text-anchor="middle" class="mono">#2 lane=</text><text x="178" y="393" text-anchor="middle" class="val">"states"</text><text x="178" y="424" text-anchor="middle" class="good">→ states</text>
+<rect class="box" x="238" y="354" width="104" height="48" rx="7"/><text x="290" y="373" text-anchor="middle" class="mono">#3 lane=</text><text x="290" y="393" text-anchor="middle" class="val">"events"</text><text x="290" y="424" text-anchor="middle" class="good">→ events</text>
+</g>
+<rect class="lit h0" x="8" y="450" width="344" height="22" rx="5"/>
+<text x="16" y="466" class="num">1</text><text x="34" y="466">lane is "versions": closure #1 is made</text>
+<rect class="lit h1" x="8" y="474" width="344" height="22" rx="5"/>
+<text x="16" y="490" class="num">2</text><text x="34" y="490">lane is "states": closure #2 is made</text>
+<rect class="lit h2" x="8" y="498" width="344" height="22" rx="5"/>
+<text x="16" y="514" class="num">3</text><text x="34" y="514">lane is "events": closure #3 is made</text>
+<rect class="lit h3" x="8" y="522" width="344" height="22" rx="5"/>
+<text x="16" y="538" class="num">4</text><text x="34" y="538">each reads lane when called: "events"</text>
+<rect class="lit h4" x="8" y="546" width="344" height="22" rx="5"/>
+<text x="16" y="562" class="num">5</text><text x="34" y="562">a default keeps its own turn's value</text>
+</svg>

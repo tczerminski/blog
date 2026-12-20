@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 578" width="360" height="578" role="img">
+<title>The two-agent round: the test author commits failing tests, a second agent makes them pass without touching tests/, the test author mutates that diff and pins or proves every survivor, and a reviewer on another model probes the round's fresh code</title>
+<style>
+text { font-family: 'DejaVu Sans', 'Bitstream Vera Sans', Verdana, Arial, Helvetica, sans-serif; fill: #191919; font-size: 13px; }
+.mono { font-family: 'DejaVu Sans Mono', Menlo, Consolas, monospace; }
+.muted { fill: #595959; }
+.box { fill: #fafafa; stroke: #595959; stroke-width: 1.2; }
+@keyframes on0 { 0%, 25% { opacity: 1; } 27%, 100% { opacity: 0; } }
+.s0 { animation: on0 12s infinite; }
+@keyframes on1 { 0%, 25% { opacity: 0; } 27%, 50% { opacity: 1; } 52%, 100% { opacity: 0; } }
+.s1 { animation: on1 12s infinite; }
+@keyframes on2 { 0%, 50% { opacity: 0; } 52%, 75% { opacity: 1; } 77%, 100% { opacity: 0; } }
+.s2 { animation: on2 12s infinite; }
+@keyframes on3 { 0%, 75% { opacity: 0; } 77%, 100% { opacity: 1; } }
+.s3 { animation: on3 12s infinite; }
+.hi { fill: none; stroke: #f47230; stroke-width: 3; }
+.pill-red { fill: #c0392b; } .pill-green { fill: #2f7d4f; } .pill-acc { fill: #a8440f; }
+.arrow { stroke: #595959; stroke-width: 1.6; fill: none; marker-end: url(#am); }
+.arrow-on { stroke: #f47230; stroke-width: 2.6; fill: none; marker-end: url(#aa); }
+@media (prefers-reduced-motion: reduce) {
+  .s0, .s1, .s2 { animation: none; opacity: 0; }
+  .s3 { animation: none; opacity: 1; }
+}
+</style>
+<rect width="360" height="578" fill="#ffffff"/>
+<defs><marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#595959"/></marker><marker id="aa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f47230"/></marker></defs>
+<text x="180.0" y="28" text-anchor="middle" font-size="16" font-weight="bold">Two authors, one round</text>
+<rect class="box" x="14" y="46" width="306" height="104" rx="9"/>
+<rect class="hi s0" x="14" y="46" width="306" height="104" rx="9"/>
+<text x="28" y="72" font-size="14" font-weight="bold">1. Test author</text>
+<rect x="236" y="56" width="72" height="22" rx="11" class="pill-red"/><text x="272" y="72" font-weight="bold" text-anchor="middle" style="fill:#ffffff">RED</text>
+<text x="28" y="96" class="muted">writes tests from the requirements</text>
+<text x="28" y="114" class="muted">and commits them first, failing</text>
+<text x="28" y="132" class="muted">for the right reason</text>
+<rect class="box" x="14" y="172" width="306" height="104" rx="9"/>
+<rect class="hi s1" x="14" y="172" width="306" height="104" rx="9"/>
+<text x="28" y="198" font-size="14" font-weight="bold">2. Implementer</text>
+<rect x="236" y="182" width="72" height="22" rx="11" class="pill-green"/><text x="272" y="198" font-weight="bold" text-anchor="middle" style="fill:#ffffff">GREEN</text>
+<text x="28" y="222" class="muted">a second agent makes them pass;</text>
+<text x="28" y="240" class="muted">the diff of tests/ must stay</text>
+<text x="28" y="258" class="muted">empty</text>
+<rect class="box" x="14" y="298" width="306" height="104" rx="9"/>
+<rect class="hi s2" x="14" y="298" width="306" height="104" rx="9"/>
+<text x="28" y="324" font-size="14" font-weight="bold">3. Mutation pass</text>
+<rect x="236" y="308" width="72" height="22" rx="11" class="pill-acc"/><text x="272" y="324" font-weight="bold" text-anchor="middle" style="fill:#ffffff">PINNED</text>
+<text x="28" y="348" class="muted">the test author mutates that</text>
+<text x="28" y="366" class="muted">diff; each survivor is pinned by</text>
+<text x="28" y="384" class="muted">a test or proven equivalent</text>
+<rect class="box" x="14" y="424" width="306" height="104" rx="9"/>
+<rect class="hi s3" x="14" y="424" width="306" height="104" rx="9"/>
+<text x="28" y="450" font-size="14" font-weight="bold">4. Review</text>
+<rect x="236" y="434" width="72" height="22" rx="11" class="pill-acc"/><text x="272" y="450" font-weight="bold" text-anchor="middle" style="fill:#ffffff">PROBED</text>
+<text x="28" y="474" class="muted">a reviewer on another model</text>
+<text x="28" y="492" class="muted">probes and mutates the round's</text>
+<text x="28" y="510" class="muted">fresh code</text>
+<path class="arrow" d="M167.0 152 L167.0 169"/><path class="arrow-on s1" d="M167.0 152 L167.0 169"/>
+<path class="arrow" d="M167.0 278 L167.0 295"/><path class="arrow-on s2" d="M167.0 278 L167.0 295"/>
+<path class="arrow" d="M167.0 404 L167.0 421"/><path class="arrow-on s3" d="M167.0 404 L167.0 421"/>
+<path class="arrow" d="M322 476.0 L338 476.0 L338 98.0 L325 98.0"/><path class="arrow-on s0" d="M322 476.0 L338 476.0 L338 98.0 L325 98.0"/>
+<text x="352" y="287.0" text-anchor="middle" class="muted" transform="rotate(-90 352 287.0)">next change</text>
+<text x="14" y="556" class="muted">Steps 1 and 3 are one agent, step 2 another:</text>
+<text x="14" y="574" class="muted">whoever writes the code never writes its tests.</text>
+</svg>

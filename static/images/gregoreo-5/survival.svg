@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 768" width="360" height="768" role="img">
+<title>Surviving mutants on each round's fresh code. Tests by a separate author: 5 of 17, 7 of 29 and 9 of 30 in three reviews, then 0 of 25 after the in-round mutation pass (2 of 10 in the scanners under tests/). One agent writing tests and code: 8 of 28, 14 of 35, 24 of 53. Roles split again: the test author's pass 4 of 23, that round's review 2 of 31. The threshold fix: 1 of 30</title>
+<style>
+text { font-family: 'DejaVu Sans', 'Bitstream Vera Sans', Verdana, Arial, Helvetica, sans-serif; fill: #191919; font-size: 13px; }
+.mono { font-family: 'DejaVu Sans Mono', Menlo, Consolas, monospace; }
+.muted { fill: #595959; }
+.box { fill: #fafafa; stroke: #595959; stroke-width: 1.2; }
+.bar { fill: #f47230; } .bar-own { fill: none; stroke: #f47230; stroke-width: 2; stroke-dasharray: 4 3; }
+.zero { stroke: #f47230; stroke-width: 3; }
+.grid { stroke: #e0e0e0; stroke-width: 1; }
+</style>
+<rect width="360" height="768" fill="#ffffff"/>
+<text x="180.0" y="26" text-anchor="middle" font-size="15" font-weight="bold">Mutants that survived the tests,</text>
+<text x="180.0" y="46" text-anchor="middle" font-size="15" font-weight="bold">on each round's fresh code</text>
+<line class="grid" x1="14.0" y1="72" x2="14.0" y2="696"/><text x="14.0" y="714" text-anchor="middle" class="muted">0%</text>
+<line class="grid" x1="78.0" y1="72" x2="78.0" y2="696"/><text x="78.0" y="714" text-anchor="middle" class="muted">10%</text>
+<line class="grid" x1="142.0" y1="72" x2="142.0" y2="696"/><text x="142.0" y="714" text-anchor="middle" class="muted">20%</text>
+<line class="grid" x1="206.0" y1="72" x2="206.0" y2="696"/><text x="206.0" y="714" text-anchor="middle" class="muted">30%</text>
+<line class="grid" x1="270.0" y1="72" x2="270.0" y2="696"/><text x="270.0" y="714" text-anchor="middle" class="muted">40%</text>
+<line class="grid" x1="334.0" y1="72" x2="334.0" y2="696"/><text x="334.0" y="714" text-anchor="middle" class="muted">50%</text>
+<text x="14" y="80" font-size="14" font-weight="bold">Tests by a separate author</text>
+<text x="14" y="98" class="muted">type and closure fixes, 19 Dec</text>
+<text x="14" y="122">re-review 3</text>
+<text x="346" y="122" text-anchor="end" class="muted">5 of 17 (29.4%)</text>
+<text x="14" y="162">re-review 4</text>
+<text x="346" y="162" text-anchor="end" class="muted">7 of 29 (24.1%)</text>
+<text x="14" y="202">re-review 5</text>
+<text x="346" y="202" text-anchor="end" class="muted">9 of 30 (30%)</text>
+<text x="14" y="242">re-review 6, after the pass</text>
+<text x="346" y="242" text-anchor="end" class="muted">0 of 25 (0%)</text>
+<text x="14" y="282">same review, scanners in tests/</text>
+<text x="346" y="282" text-anchor="end" class="muted">2 of 10 (20%)</text>
+<text x="14" y="330" font-size="14" font-weight="bold">One agent wrote tests and code</text>
+<text x="14" y="348" class="muted">benchmark chart, 20 Dec</text>
+<text x="14" y="372">review</text>
+<text x="346" y="372" text-anchor="end" class="muted">8 of 28 (28.6%)</text>
+<text x="14" y="412">re-review</text>
+<text x="346" y="412" text-anchor="end" class="muted">14 of 35 (40%)</text>
+<text x="14" y="452">re-review</text>
+<text x="346" y="452" text-anchor="end" class="muted">24 of 53 (45.3%)</text>
+<text x="14" y="500" font-size="14" font-weight="bold">Same work, roles split, pass added</text>
+<text x="14" y="518" class="muted">the next round</text>
+<text x="14" y="542">the test author's own pass</text>
+<text x="346" y="542" text-anchor="end" class="muted">4 of 23 (17.4%)</text>
+<text x="14" y="582">that round's review</text>
+<text x="346" y="582" text-anchor="end" class="muted">2 of 31 (6.5%)</text>
+<text x="14" y="630" font-size="14" font-weight="bold">Threshold fix, split from the start</text>
+<text x="14" y="648" class="muted">20 Dec</text>
+<text x="14" y="672">review</text>
+<text x="346" y="672" text-anchor="end" class="muted">1 of 30 (3.3%)</text>
+<rect class="bar" x="14" y="128" width="188.2" height="12"/>
+<rect class="bar" x="14" y="168" width="154.5" height="12"/>
+<rect class="bar" x="14" y="208" width="192.0" height="12"/>
+<line class="zero" x1="14" y1="248" x2="14" y2="260"/>
+<rect class="bar" x="14" y="288" width="128.0" height="12"/>
+<rect class="bar" x="14" y="378" width="182.9" height="12"/>
+<rect class="bar" x="14" y="418" width="256.0" height="12"/>
+<rect class="bar" x="14" y="458" width="289.8" height="12"/>
+<rect class="bar-own" x="14" y="548" width="111.3" height="12"/>
+<rect class="bar" x="14" y="588" width="41.3" height="12"/>
+<rect class="bar" x="14" y="678" width="21.3" height="12"/>
+<text x="14" y="740" class="muted">Dashed: the test author's own count.</text>
+<text x="14" y="758" class="muted">Every other row is a reviewer's count.</text>
+</svg>

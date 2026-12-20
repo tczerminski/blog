@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 376" width="360" height="376" role="img">
+<title>A check whose step proposes OK to RESOLVING, a move the transition table has no row for: evaluate raises IllegalTransition, nothing is recorded for the series, and the store writes CheckQuarantined at LSN 332 naming the failing sample at LSN 307.</title>
+<defs>
+<marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d6d6d6"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f47230"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+</defs>
+<style>
+text { font-family: 'DejaVu Sans', 'Bitstream Vera Sans', Verdana, Arial, Helvetica, sans-serif; fill: #191919; font-size: 13px; }
+.mono { font-family: 'DejaVu Sans Mono', Menlo, Consolas, monospace; }
+.muted { fill: #595959; }
+.bold { font-weight: bold; }
+.badtext { fill: #c0392b; }
+.goodtext { fill: #2f7d4f; }
+.acctext { fill: #a8440f; }
+.node { fill: #fafafa; stroke: #595959; stroke-width: 1.2; }
+.nodeon { fill: #fde3d2; stroke: #f47230; stroke-width: 3; }
+.nodebad { fill: #f8dcd8; stroke: #c0392b; stroke-width: 2.5; }
+.panel { fill: #fafafa; stroke: #d6d6d6; stroke-width: 1; }
+.edge { stroke: #d6d6d6; stroke-width: 1.8; fill: none; marker-end: url(#am); }
+.edgeon { stroke: #f47230; stroke-width: 3; fill: none; marker-end: url(#aa); }
+.edgebad { stroke: #c0392b; stroke-width: 3; fill: none; stroke-dasharray: 6 4; marker-end: url(#ab); }
+.thr { stroke: #595959; stroke-width: 1; stroke-dasharray: 4 3; }
+.dot { fill: #595959; }
+.doton { fill: #f47230; stroke: #191919; stroke-width: 1.2; }
+.rowon { fill: #fde3d2; }
+.rowbad { fill: #f8dcd8; }
+@keyframes k0 { 0%, 20.51% { opacity: 1; } 20.52%, 100% { opacity: 0; } }
+.f0 { opacity: 0; animation: k0 15.600000000000001s infinite; }
+@keyframes k1 { 0%, 20.51% { opacity: 0; } 20.52%, 41.03% { opacity: 1; } 41.04%, 100% { opacity: 0; } }
+.f1 { opacity: 0; animation: k1 15.600000000000001s infinite; }
+@keyframes k2 { 0%, 41.03% { opacity: 0; } 41.04%, 61.54% { opacity: 1; } 61.55%, 100% { opacity: 0; } }
+.f2 { opacity: 0; animation: k2 15.600000000000001s infinite; }
+@keyframes k3 { 0%, 61.54% { opacity: 0; } 61.55%, 100% { opacity: 1; } }
+.f3 { opacity: 1; animation: k3 15.600000000000001s infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .f0 { animation: none; opacity: 0; }
+  .f1 { animation: none; opacity: 0; }
+  .f2 { animation: none; opacity: 0; }
+  .f3 { animation: none; opacity: 1; }
+}
+</style>
+<rect width="360" height="376" fill="#ffffff"/>
+<text x="14" y="22" class="bold">check skips: its _step has a bug</text>
+<text x="14" y="42" class="muted">sample at LSN 307: value 1.0, above 0.5</text>
+<rect x="8" y="232" width="344" height="134" rx="6" class="panel"/>
+<g class="f0"><line x1="126" y1="72" x2="232" y2="72" class="edge"/><text x="179" y="66" text-anchor="middle" class="muted">above</text><line x1="234" y1="88" x2="128" y2="88" class="edge"/><text x="179" y="106" text-anchor="middle" class="muted">below</text><line x1="290" y1="96" x2="290" y2="168" class="edge"/><text x="298" y="137" class="muted">held</text><line x1="234" y1="180" x2="128" y2="180" class="edge"/><text x="179" y="174" text-anchor="middle" class="muted">below</text><line x1="126" y1="196" x2="232" y2="196" class="edge"/><text x="179" y="214" text-anchor="middle" class="muted">above</text><line x1="70" y1="170" x2="70" y2="98" class="edge"/><text x="24" y="137" class="muted">held</text><rect x="14" y="62" width="112" height="34" rx="8" class="node"/><text x="70.0" y="84.0" text-anchor="middle" class="bold">OK</text><rect x="234" y="62" width="112" height="34" rx="8" class="node"/><text x="290.0" y="84.0" text-anchor="middle" class="bold">PENDING</text><rect x="14" y="170" width="112" height="34" rx="8" class="node"/><text x="70.0" y="192.0" text-anchor="middle" class="bold">RESOLVING</text><rect x="234" y="170" width="112" height="34" rx="8" class="node"/><text x="290.0" y="192.0" text-anchor="middle" class="bold">FIRING</text><rect x="14" y="62" width="112" height="34" rx="8" class="nodeon"/><text x="70.0" y="84.0" text-anchor="middle" class="bold">OK</text><text x="16" y="254" class="mono">the series is OK</text><text x="16" y="275" class="mono">the sample arrives</text></g>
+<g class="f1"><line x1="126" y1="72" x2="232" y2="72" class="edge"/><text x="179" y="66" text-anchor="middle" class="muted">above</text><line x1="234" y1="88" x2="128" y2="88" class="edge"/><text x="179" y="106" text-anchor="middle" class="muted">below</text><line x1="290" y1="96" x2="290" y2="168" class="edge"/><text x="298" y="137" class="muted">held</text><line x1="234" y1="180" x2="128" y2="180" class="edge"/><text x="179" y="174" text-anchor="middle" class="muted">below</text><line x1="126" y1="196" x2="232" y2="196" class="edge"/><text x="179" y="214" text-anchor="middle" class="muted">above</text><line x1="70" y1="170" x2="70" y2="98" class="edge"/><text x="24" y="137" class="muted">held</text><rect x="14" y="62" width="112" height="34" rx="8" class="node"/><text x="70.0" y="84.0" text-anchor="middle" class="bold">OK</text><rect x="234" y="62" width="112" height="34" rx="8" class="node"/><text x="290.0" y="84.0" text-anchor="middle" class="bold">PENDING</text><rect x="14" y="170" width="112" height="34" rx="8" class="node"/><text x="70.0" y="192.0" text-anchor="middle" class="bold">RESOLVING</text><rect x="234" y="170" width="112" height="34" rx="8" class="node"/><text x="290.0" y="192.0" text-anchor="middle" class="bold">FIRING</text><rect x="14" y="62" width="112" height="34" rx="8" class="nodeon"/><text x="70.0" y="84.0" text-anchor="middle" class="bold">OK</text><line x1="100" y1="98" x2="100" y2="168" class="edgebad"/><text x="16" y="254" class="mono">_step returns RESOLVING</text><text x="16" y="275" class="mono">evaluate asks the table for</text><text x="16" y="296" class="mono">(OK, RESOLVING, SAMPLE)</text></g>
+<g class="f2"><line x1="126" y1="72" x2="232" y2="72" class="edge"/><text x="179" y="66" text-anchor="middle" class="muted">above</text><line x1="234" y1="88" x2="128" y2="88" class="edge"/><text x="179" y="106" text-anchor="middle" class="muted">below</text><line x1="290" y1="96" x2="290" y2="168" class="edge"/><text x="298" y="137" class="muted">held</text><line x1="234" y1="180" x2="128" y2="180" class="edge"/><text x="179" y="174" text-anchor="middle" class="muted">below</text><line x1="126" y1="196" x2="232" y2="196" class="edge"/><text x="179" y="214" text-anchor="middle" class="muted">above</text><line x1="70" y1="170" x2="70" y2="98" class="edge"/><text x="24" y="137" class="muted">held</text><rect x="14" y="62" width="112" height="34" rx="8" class="node"/><text x="70.0" y="84.0" text-anchor="middle" class="bold">OK</text><rect x="234" y="62" width="112" height="34" rx="8" class="node"/><text x="290.0" y="84.0" text-anchor="middle" class="bold">PENDING</text><rect x="14" y="170" width="112" height="34" rx="8" class="node"/><text x="70.0" y="192.0" text-anchor="middle" class="bold">RESOLVING</text><rect x="234" y="170" width="112" height="34" rx="8" class="node"/><text x="290.0" y="192.0" text-anchor="middle" class="bold">FIRING</text><rect x="14" y="62" width="112" height="34" rx="8" class="nodeon"/><text x="70.0" y="84.0" text-anchor="middle" class="bold">OK</text><line x1="100" y1="98" x2="100" y2="168" class="edgebad"/><text x="16" y="254" class="mono">no row: IllegalTransition</text><text x="16" y="275" class="mono badtext">OK -&gt; RESOLVING caused</text><text x="16" y="296" class="mono badtext">by SAMPLE is not a</text><text x="16" y="317" class="mono badtext">series transition</text></g>
+<g class="f3"><line x1="126" y1="72" x2="232" y2="72" class="edge"/><text x="179" y="66" text-anchor="middle" class="muted">above</text><line x1="234" y1="88" x2="128" y2="88" class="edge"/><text x="179" y="106" text-anchor="middle" class="muted">below</text><line x1="290" y1="96" x2="290" y2="168" class="edge"/><text x="298" y="137" class="muted">held</text><line x1="234" y1="180" x2="128" y2="180" class="edge"/><text x="179" y="174" text-anchor="middle" class="muted">below</text><line x1="126" y1="196" x2="232" y2="196" class="edge"/><text x="179" y="214" text-anchor="middle" class="muted">above</text><line x1="70" y1="170" x2="70" y2="98" class="edge"/><text x="24" y="137" class="muted">held</text><rect x="14" y="62" width="112" height="34" rx="8" class="node"/><text x="70.0" y="84.0" text-anchor="middle" class="bold">OK</text><rect x="234" y="62" width="112" height="34" rx="8" class="node"/><text x="290.0" y="84.0" text-anchor="middle" class="bold">PENDING</text><rect x="14" y="170" width="112" height="34" rx="8" class="node"/><text x="70.0" y="192.0" text-anchor="middle" class="bold">RESOLVING</text><rect x="234" y="170" width="112" height="34" rx="8" class="node"/><text x="290.0" y="192.0" text-anchor="middle" class="bold">FIRING</text><rect x="14" y="62" width="112" height="34" rx="8" class="nodeon"/><text x="70.0" y="84.0" text-anchor="middle" class="bold">OK</text><line x1="100" y1="98" x2="100" y2="168" class="edgebad"/><text x="16" y="254" class="mono bold">LSN 332: CheckQuarantined</text><text x="16" y="275" class="mono">skips@ee6851fd1127c74f</text><text x="16" y="296" class="mono">failed_lsn 307</text><text x="16" y="317" class="mono">error IllegalTransition</text><text x="16" y="338" class="mono">no phase change recorded</text></g>
+</svg>

@@ -17,6 +17,32 @@ aliases = []
 draft = false
 +++
 
+<!-- The update note below links parts 3, 6 and 9, which are drafts: it must go live together with them. -->
+
+> Update, 2026-12-20: several designs in this post have changed since it
+> was published. A quarantine is now written down, as a `CheckQuarantined`
+> fact in the WAL that every later start obeys, so a fixed check no longer
+> comes back on its own after a restart
+> ([part 6](/posts/gregoreo-log-at-the-heart/#derived-files-and-problems-as-facts)).
+> Every decision a sample causes is recorded in that sample's WAL record,
+> so every alert is explained from facts that are never changed
+> ([part 6](/posts/gregoreo-log-at-the-heart/#decisions-are-written-with-their-samples));
+> the check's state machine is now one table in the domain, 13 rows keyed
+> by (before, after, cause) ([part 9](/posts/gregoreo-state-machines/)).
+> The store no longer delivers: its notifier refuses every notification,
+> a separate `deliver` process follows the audit and writes a journal,
+> and until `deliver` can report back, the log records no `Delivered`
+> ([part 9](/posts/gregoreo-state-machines/#deliver-two-machines-and-one-step)).
+> "One file" became one source of truth with derived files allowed
+> ([part 6](/posts/gregoreo-log-at-the-heart/#derived-files-and-problems-as-facts)).
+> And the CPU comparison below should be read as what it is: the CPU of
+> the Python reference, which is written to be read and tested, not to be
+> fast. Since 14 December the project publishes no CPU or timing figures
+> of the Python version against other engines (ADR 0046); a later run
+> came out the other way round, which is the point. Performance is the
+> job of the Rust implementation, checked against the Python one. The
+> post below describes gregoreo as it was on 10 December.
+
 <!--
 Numbers: push vs poll from run 20261209T114746Z (commit 6f73c14), except
 "before routing" (105058Z), "routing" (112135Z) and group commit (122708Z);
@@ -31,10 +57,10 @@ real checks on top of it, and the first measurements of whether evaluating
 them in the write path actually beats polling.
 
 Both happened. The checks were the easier half. The measurements took
-longer, because the benchmark kept finding things — mostly in my own code,
+longer, because the benchmark kept finding things, mostly in my own code
 and more than once in the benchmark itself. Along the way it also became
-clear what gregoreo is for: not a database with alerts attached, but one
-box for the whole alerting stack.
+clear what gregoreo is for: one box for the whole alerting stack, with the
+database as one part of it.
 
 ## A check is a projection that makes decisions
 
@@ -52,7 +78,7 @@ class Check(Projection, Protocol):
 `apply` stays pure. When a series changes state, the check appends a
 `Transition` to an outbox; whoever calls `drain` decides what to do with
 it. That split is what makes replay safe: after a restart, the log is fed
-through every check again and every decision is rebuilt — but nobody gets
+through every check again and every decision is rebuilt, but nobody gets
 notified twice just because the process restarted. Rebuilding a decision
 and acting on it are different things, and only the store does the second.
 
@@ -73,15 +99,15 @@ seconds apart".
 
 That choice has consequences I had to write down rather than wish away:
 
-- **Gaps.** If a series goes quiet for ten minutes and comes back still
-  above the threshold, did it "hold" for ten minutes? A `max_gap` rule says
-  no: a gap restarts the running clock. It never changes the state on its
-  own — a check can't decide anything about samples it never saw.
-- **NaN is no data.** A NaN says nothing about any threshold, so a check
+- If a series goes quiet for ten minutes and comes back still above the
+  threshold, did it "hold" for ten minutes? A `max_gap` rule says no: a
+  gap restarts the running clock. It never changes the state on its own,
+  because a check can't decide anything about samples it never saw.
+- NaN is no data. A NaN says nothing about any threshold, so a check
   treats it exactly like a missing sample: state, clocks and last-seen
   time stay where they were.
-- **Absence is someone else's job.** "This series stopped reporting" can't
-  be decided from data time at all — there is no sample to carry the time.
+- Absence is someone else's job. "This series stopped reporting" can't
+  be decided from data time at all: there is no sample to carry the time.
   That one is a wall-clock system alert, deliberately outside the checks.
 
 ## The check became a state machine
@@ -102,7 +128,7 @@ possible. So it became an explicit automaton with four phases:
    └───────────────────────────────────────┘  └──────▶ FIRING
 ```
 
-`RESOLVING` is internal — to the outside world it's still `FIRING`, which
+`RESOLVING` is internal: to the outside world it's still `FIRING`, which
 is exactly what "don't resolve yet" means. Every edge of the automaton is
 one row in a test table (fourteen of them), which turned out to be the most
 readable specification of the check I have.
@@ -132,9 +158,8 @@ delivering again, but recovery from part 1 relies on only the last record
 ever being unsynced.
 
 That record was bookkeeping at first: a cursor the checks never saw. Then I
-admitted what gregoreo is meant to become. It isn't a database with alerts
-attached but the whole alerting box, routing, on-call schedules and
-escalations included. In that box, who was told, how, where and when *is*
+admitted what gregoreo is meant to become: the whole alerting box,
+routing, on-call schedules and escalations included. In that box, who was told, how, where and when *is*
 the domain. It's also a fact the log can't rebuild: who is on call changes,
 so a replay tomorrow can't say who was paged today. So a delivery round is
 now a domain event. It holds every notification (which transition, to
@@ -188,30 +213,30 @@ is a claim, so it needed a benchmark I'd be willing to show on a slide.
 
 The setup:
 
-- **Same check logic in both models.** Push runs the checks inside the
+- The same check logic runs in both models. Push runs the checks inside the
   store's write path. Poll asks the store every T seconds for the latest
   sample of every matching series and feeds it to the *same*
   `ThresholdCheck`. A test checks that polling at the scrape interval makes
   exactly push's decisions; if it ever fails, every comparison is void.
-- **A virtual clock.** Data time is simulated; nothing sleeps. Latency is
+- The clock is virtual. Data time is simulated; nothing sleeps. Latency is
   data-time delay plus the measured processing time.
-- **Seeded workloads**: anomalies of known lengths, a spike of new series,
+- The workloads are seeded: anomalies of known lengths, a spike of new series,
   a storm, and memory vs WAL durability.
 
 The headline numbers:
 
-- Push fires about **4 µs** after the anomalous sample is written (in
+- Push fires about 4 µs after the anomalous sample is written (in
   memory, on a virtual clock; more on that below). Polling
-  every 15 s fires after **4 s** at the median, every 60 s after **20 s**.
+  every 15 s fires after 4 s at the median, every 60 s after 20 s.
 
 ![Push fires 4.19 µs after the anomalous sample is written; polling every 60 s fires 20 s after it at the median](/images/gregoreo-2/latency.svg)
 
-- Polling every 60 s **never fires at all for 91%** of anomalies shorter
+- Polling every 60 s never fires at all for 91% of anomalies shorter
   than a minute. Push missed none of 120.
 
 ![Polling every 60 s never fires for 91% of the anomalies shorter than 60 s: 82% fall between ticks, 9% merge into an alert still on from an earlier one. Push missed 0 of 120.](/images/gregoreo-2/missed.svg)
 
-- A WAL that syncs every sample spends **94%** of each append waiting for
+- A WAL that syncs every sample spends 94% of each append waiting for
   the disk.
 
 ![A WAL append is 94% waiting for the disk: 2.12 ms of 2.24 ms per sample is the sync (F_FULLFSYNC); in memory the whole append takes 3.03 µs](/images/gregoreo-2/wal.svg)
@@ -224,8 +249,8 @@ found on the way.
 ### My virtual clock was too kind to me
 
 A `validate` command reruns a small configuration in real time, with real
-sleeps. Latencies agree within 20 ms, but the same code runs **7–10x
-slower** in real time: a process that sleeps between scrapes wakes up on a
+sleeps. Latencies agree within 20 ms, but the same code runs 7–10x
+slower in real time: a process that sleeps between scrapes wakes up on a
 slower, colder CPU. So push's microseconds are a lower bound; in real time
 they're milliseconds. Poll's delays are seconds, so the comparison stands,
 but the slide changes.
@@ -261,8 +286,8 @@ everything.
 
 That's where push broke. The store handed every sample to every check, and
 each check threw away what it doesn't track: about 0.16 µs per check per
-sample. With 1,000 checks of which a series matches 13, push paid **209 µs
-per sample** and could no longer keep up with the data in real time.
+sample. With 1,000 checks of which a series matches 13, push paid 209 µs
+per sample and could no longer keep up with the data in real time.
 
 ![Before routing: with 1,000 varied checks a series matches 13 of them, so push pays 209 µs per sample for 1,000 checks](/images/gregoreo-2/mixed-before-routing.svg)
 
@@ -303,7 +328,7 @@ those it dispatched to.
 |---|---|---|
 | before routing | 209 | 2.12 |
 | routing | 70.9 | 0.74 |
-| routing + draining only what was touched | **23.6** | **0.27** |
+| routing + draining only what was touched | 23.6 | 0.27 |
 
 Utilization above 1.0 means push could not keep up with the data; it went
 from that to a quarter of a core.
@@ -323,10 +348,10 @@ series. Samples already arrive in batches, a scrape or a remote-write
 request, so the caller says where a batch ends: `append_batch(samples)` is
 one WAL record and one sync, and `append()` is a batch of one.
 
-- **Every sample keeps its own LSN**, the offset of its entry inside the
+- Every sample keeps its own LSN, the offset of its entry inside the
   record, so a transition is still identified by `(check, series, lsn)`.
-- **A bad sample is rejected alone**, as in Prometheus; the rest is written.
-- **A batch over 64 KiB is split** into several records. A scrape of
+- A bad sample is rejected alone, as in Prometheus; the rest is written.
+- A batch over 64 KiB is split into several records. A scrape of
   10,000 series is four syncs, not 10,000.
 
 ![Syncing once per scrape cuts a WAL append from 2.37 ms to 66.1 µs per sample at N=100 and 5.99 µs at N=10,000; push then fires 54.5 ms after the sample, once its scrape is on disk](/images/gregoreo-2/group-commit.svg)
@@ -348,14 +373,14 @@ poller looks, so latency and misses stand. Its cost says nothing.
 Cost isn't even the main thing a second process brings. vmalert and the
 database are a distributed system, with its whole category of failures:
 
-- **The network.** A query can time out or fail, and an evaluation that
-  failed is an evaluation that didn't happen.
-- **Races.** A rule can be evaluated before the data it needs has arrived.
+- A query crosses the network. It can time out or fail, and an evaluation
+  that failed is an evaluation that didn't happen.
+- A rule can be evaluated before the data it needs has arrived.
   That's why VictoriaMetrics hides the newest 30 s of data from queries by
   default, and why vmalert evaluates 30 s in the past: a 30 s delay, paid by
   every alert, to work around a race.
-- **Two states.** vmalert's pending alerts live in vmalert's memory, not in
-  the database. They have to be restored after a restart, and they can drift
+- There are two states. vmalert's pending alerts live in vmalert's memory,
+  not in the database. They have to be restored after a restart, and they can drift
   away from the data.
 
 In gregoreo a check sees a sample in the same process, in the same write,
@@ -363,7 +388,7 @@ in the order of the log. None of those failures can happen, because there
 is nothing for them to happen between. Only delivering an alert to the
 outside still crosses a network, and that's at least once, from the log.
 
-And gregoreo replaces not just vmalert but vmalert **and** the database.
+And gregoreo replaces both vmalert and the database.
 So I measured stack against stack:
 
 - VictoriaMetrics and vmalert v1.158.0 as native binaries, on the same
@@ -421,19 +446,19 @@ gregoreo is meant to be all of it in one system: the time series, the
 checks, routing, on-call schedules and escalations, in one log. What that
 could give:
 
-- **No gaps between systems.** No queries that fail, no races between
+- No gaps between systems: no queries that fail, no races between
   ingestion and evaluation, no state that has to be restored after a
   restart. The previous section measured what one of those gaps costs: a
   30 s delay on every alert.
-- **One trace, end to end.** The sample, the decision it caused, who was
+- One trace, end to end. The sample, the decision it caused, who was
   paged for it, and later who acknowledged it are all in one log, linked
   by LSN. "Why was I woken up at 3 a.m.?" gets an exact answer.
-- **One way to recover.** A restart, a new check warming up from history and
+- One way to recover. A restart, a new check warming up from history and
   a moved shard are the same thing: replaying the log. That would cover
   escalations too, since they are projections like any check.
-- **Fewer things to run.** One kind of process and one file per shard to
-  deploy, back up and reason about, and no queries asking a database for data it has just been
-  given.
+- Fewer things to run. One kind of process and one file per shard to
+  deploy, back up and reason about, and no queries asking a database for
+  data it has just been given.
 
 The price is the usual one for a monolith. It's one place to fail and one
 thing to scale. And Alertmanager and the paging services are mature
@@ -461,7 +486,7 @@ series would not.
 ## Writing down why
 
 Somewhere in the middle of all this I noticed that the most useful thing
-this project produces isn't the code, it's the reasons: why the LSN is a
+this project produces is the reasons: why the LSN is a
 byte offset, why delivery is at least once, why quarantine and not a
 crash, why the cursor file went away. Those lived in commit messages and
 in this blog. Now they also live next to the code, as comments that say
@@ -474,20 +499,43 @@ latest charts.
 
 ## Open questions
 
-- **Storage.** Every sample stays in RAM forever, nothing is compressed, and
+- Storage. Every sample stays in RAM forever, nothing is compressed, and
   parsing is Python. That's what lost the 100,000-series run, and it's
   next. The plan for retention: the WAL is the truth for the retention
   window only. Older history goes out through plugins to wherever you
   already keep it, and the WAL never drops what a plugin hasn't taken.
-- **New series still meet every check.** An index from label pairs to the
+- New series still meet every check. An index from label pairs to the
   checks that mention them would route definitions the way samples are
   routed.
-- **Toward the box.** That means recording failed deliveries,
+- Toward the box. That means recording failed deliveries,
   acknowledgements, on-call schedules and escalations, each as events in
   the same log.
-- **Check versions.** A quarantined check is identified only by its name, so
+- Check versions. A quarantined check is identified only by its name, so
   quarantine can't be written down yet.
-- **Remote write or no dependencies.** Prometheus' remote write needs
+- Remote write or no dependencies. Prometheus' remote write needs
   protobuf and snappy; gregoreo has no dependencies so far.
 
 Code is on [GitHub](https://github.com/tczerminski/gregoreo).
+
+<!--
+Sources, checked 2026-12-20 against the gregoreo repository:
+- Check protocol listing and the 14-row EDGES test table: commit 6f73c14,
+  gregoreo/domain/checks/base.py and tests/test_checks.py.
+- max_gap, F_FULLFSYNC and the directory sync: commit 34534bf,
+  gregoreo/domain/checks/threshold.py and gregoreo/infrastructure/wal.py.
+- Push/poll numbers: bench/results/20261209T114746Z/SUMMARY.md; routing
+  table rows 209 and 70.9 from 20261209T105058Z and 20261209T112135Z; group
+  commit (66.1 us, 5.99 us, 54.5 ms, 4.80 us in memory) from
+  20261209T122708Z/SUMMARY.md and results.csv.
+- Stack numbers: bench/results/stack-20261209T141008Z/STACK.md.
+- Update note: ADR 0038 (CheckQuarantined, one-way quarantine), ADR 0049
+  (decisions in the sample's record), ADR 0018 (one
+  source of truth, derived files), ADR 0065 ("deliver" follows the audit,
+  no Delivered reported back, ingest's notifier is Refusing),
+  gregoreo/facts/domain/checks/phases.py (13 rows keyed by before, after,
+  cause), all on origin/master b0efcec; the CPU paragraph: ADR 0046
+  (Python CPU and timings are not published against other engines) and
+  ADR 0022 (Python reference, Rust for performance); a later stack run,
+  docs/bench/stack/STACK.md on origin/master, reverses the alerting CPU
+  result (internal only, not quoted).
+-->

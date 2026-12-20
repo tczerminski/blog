@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 656" width="360" height="656" role="img">
+<title>Two mutants, drawn as a sketch of six tests: replacing math.isinf(value) with value == math.inf in the config loader is killed by a test that loads -1e400; dropping the medians from the latency chart's axis top survives every test and is proven equivalent, because a median is never above its p99</title>
+<style>
+text { font-family: 'DejaVu Sans', 'Bitstream Vera Sans', Verdana, Arial, Helvetica, sans-serif; fill: #e6e6e6; font-size: 13px; }
+.mono { font-family: 'DejaVu Sans Mono', Menlo, Consolas, monospace; }
+.muted { fill: #b0b0b0; }
+.box { fill: #2a2a2a; stroke: #b0b0b0; stroke-width: 1.2; }
+.code { font-family: 'DejaVu Sans Mono', Menlo, Consolas, monospace; font-size: 14px; }
+.strike { stroke: #ff7b6b; stroke-width: 2; }
+.mut { fill: #ff9a5c; font-weight: bold; }
+.pass { fill: #6cc58f; } .fail { fill: #ff7b6b; } .pend { fill: #3a3a3a; }
+.stamp-k { fill: none; stroke: #ff7b6b; stroke-width: 2.5; }
+.stamp-s { fill: none; stroke: #ff9a5c; stroke-width: 2.5; }
+@keyframes m1 { 0%, 11.99% { opacity: 0; } 13.50%, 100% { opacity: 1; } }
+.m1 { animation: m1 14s infinite; }
+@keyframes t0 { 0%, 24.99% { opacity: 0; } 26.50%, 100% { opacity: 1; } }
+.t0 { animation: t0 14s infinite; }
+@keyframes t1 { 0%, 30.99% { opacity: 0; } 32.50%, 100% { opacity: 1; } }
+.t1 { animation: t1 14s infinite; }
+@keyframes t2 { 0%, 36.99% { opacity: 0; } 38.50%, 100% { opacity: 1; } }
+.t2 { animation: t2 14s infinite; }
+@keyframes t3 { 0%, 42.99% { opacity: 0; } 44.50%, 100% { opacity: 1; } }
+.t3 { animation: t3 14s infinite; }
+@keyframes t4 { 0%, 48.99% { opacity: 0; } 50.50%, 100% { opacity: 1; } }
+.t4 { animation: t4 14s infinite; }
+@keyframes t5 { 0%, 54.99% { opacity: 0; } 56.50%, 100% { opacity: 1; } }
+.t5 { animation: t5 14s infinite; }
+@keyframes v { 0%, 63.99% { opacity: 0; } 65.50%, 100% { opacity: 1; } }
+.v { animation: v 14s infinite; }
+@media (prefers-reduced-motion: reduce) { .m1, .t0, .t1, .t2, .t3, .t4, .t5, .v { animation: none; opacity: 1; } }
+</style>
+<rect width="360" height="656" fill="#212121"/>
+<text x="180.0" y="28" text-anchor="middle" font-size="16" font-weight="bold">Change the code, run the tests</text>
+<rect class="box" x="14" y="44" width="332" height="292" rx="9"/>
+<text x="28" y="70" font-size="15" font-weight="bold">Killed</text>
+<text x="28" y="90" class="muted">config.py: is a JSON number too large?</text>
+<text x="28" y="118" class="code">math.isinf(value)</text>
+<text x="28" y="136" class="muted">true for +inf and for -inf</text>
+<g class="m1"><line class="strike" x1="26" y1="113" x2="173.31" y2="113"/>
+<text x="28" y="164" class="code mut">value == math.inf</text>
+<text x="28" y="182" class="muted">true for +inf only</text></g>
+<text x="28" y="208" class="muted">tests, run against the mutant</text>
+<circle cx="44" cy="230" r="12" class="pend"/><circle cx="44" cy="230" r="12" class="t0 pass"/><text x="44" y="235" font-weight="bold" text-anchor="middle" class="t0" style="fill:#212121">✓</text>
+<circle cx="84" cy="230" r="12" class="pend"/><circle cx="84" cy="230" r="12" class="t1 pass"/><text x="84" y="235" font-weight="bold" text-anchor="middle" class="t1" style="fill:#212121">✓</text>
+<circle cx="124" cy="230" r="12" class="pend"/><circle cx="124" cy="230" r="12" class="t2 pass"/><text x="124" y="235" font-weight="bold" text-anchor="middle" class="t2" style="fill:#212121">✓</text>
+<circle cx="164" cy="230" r="12" class="pend"/><circle cx="164" cy="230" r="12" class="t3 fail"/><text x="164" y="235" font-weight="bold" text-anchor="middle" class="t3" style="fill:#212121">✗</text>
+<circle cx="204" cy="230" r="12" class="pend"/><circle cx="204" cy="230" r="12" class="t4 pass"/><text x="204" y="235" font-weight="bold" text-anchor="middle" class="t4" style="fill:#212121">✓</text>
+<circle cx="244" cy="230" r="12" class="pend"/><circle cx="244" cy="230" r="12" class="t5 pass"/><text x="244" y="235" font-weight="bold" text-anchor="middle" class="t5" style="fill:#212121">✓</text>
+<g class="v"><rect class="stamp-k" x="28" y="252" width="128" height="30" rx="6"/><text x="92" y="272" font-size="14" font-weight="bold" text-anchor="middle" style="fill:#ff7b6b">KILLED</text>
+<text x="28" y="300" class="muted">a test loads -1e400 and expects</text>
+<text x="28" y="318" class="muted">"too large": it fails</text></g>
+<rect class="box" x="14" y="350" width="332" height="292" rx="9"/>
+<text x="28" y="376" font-size="15" font-weight="bold">Survived, then proven</text>
+<text x="28" y="396" class="muted">bench/charts.py: the latency axis top</text>
+<text x="28" y="424" class="code">values += ys</text>
+<text x="28" y="442" class="muted">for the medians, then the p99s</text>
+<g class="m1"><line class="strike" x1="26" y1="419" x2="131.16" y2="419"/>
+<text x="28" y="470" class="code mut">values = ys</text>
+<text x="28" y="488" class="muted">keeps the p99s only</text></g>
+<text x="28" y="514" class="muted">tests, run against the mutant</text>
+<circle cx="44" cy="536" r="12" class="pend"/><circle cx="44" cy="536" r="12" class="t0 pass"/><text x="44" y="541" font-weight="bold" text-anchor="middle" class="t0" style="fill:#212121">✓</text>
+<circle cx="84" cy="536" r="12" class="pend"/><circle cx="84" cy="536" r="12" class="t1 pass"/><text x="84" y="541" font-weight="bold" text-anchor="middle" class="t1" style="fill:#212121">✓</text>
+<circle cx="124" cy="536" r="12" class="pend"/><circle cx="124" cy="536" r="12" class="t2 pass"/><text x="124" y="541" font-weight="bold" text-anchor="middle" class="t2" style="fill:#212121">✓</text>
+<circle cx="164" cy="536" r="12" class="pend"/><circle cx="164" cy="536" r="12" class="t3 pass"/><text x="164" y="541" font-weight="bold" text-anchor="middle" class="t3" style="fill:#212121">✓</text>
+<circle cx="204" cy="536" r="12" class="pend"/><circle cx="204" cy="536" r="12" class="t4 pass"/><text x="204" y="541" font-weight="bold" text-anchor="middle" class="t4" style="fill:#212121">✓</text>
+<circle cx="244" cy="536" r="12" class="pend"/><circle cx="244" cy="536" r="12" class="t5 pass"/><text x="244" y="541" font-weight="bold" text-anchor="middle" class="t5" style="fill:#212121">✓</text>
+<g class="v"><rect class="stamp-s" x="28" y="558" width="128" height="30" rx="6"/><text x="92" y="578" font-size="14" font-weight="bold" text-anchor="middle" style="fill:#ff9a5c">SURVIVED</text>
+<text x="28" y="606" class="muted">proof: a median is never above its</text>
+<text x="28" y="624" class="muted">p99, so the code takes the p99s</text></g>
+</svg>

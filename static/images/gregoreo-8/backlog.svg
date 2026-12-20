@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 796" width="360" height="796" role="img">
+<title>What each check found in gregoreo when it was added or first measured, log scale. Merged on master on 20 December: strict mypy 8,380 errors in tests and bench and 712 in gregoreo, the closure rule 169 helpers, 77 asserts, 54 ignores and casts, 46 tests failing on warnings, 12 imports across processes counted by hand for ADR 0065. Built on a branch not merged yet: pip-audit, 0 known vulnerabilities in 44 packages. Planned, not built: ruff families 1,305 findings in tests and bench and 96 in gregoreo, 926 private accesses in tests and bench, vulture 48 unused names</title>
+<style>
+text { font-family: 'DejaVu Sans', 'Bitstream Vera Sans', Verdana, Arial, Helvetica, sans-serif; fill: #191919; font-size: 13px; }
+.mono { font-family: 'DejaVu Sans Mono', Menlo, Consolas, monospace; }
+.muted { fill: #595959; }
+.box { fill: #fafafa; stroke: #595959; stroke-width: 1.2; }
+.grid { stroke: #e0e0e0; stroke-width: 1; }
+.dot { fill: #f47230; }
+.dot-soft { fill: #f9a26c; }
+.dot-open { fill: #ffffff; stroke: #f47230; stroke-width: 2.5; }
+.stem { stroke: #e0e0e0; stroke-width: 2; }
+.zero { stroke: #2f7d4f; stroke-width: 3; }
+</style>
+<rect width="360" height="796" fill="#ffffff"/>
+<text x="180.0" y="26" text-anchor="middle" font-size="15" font-weight="bold">What each check found</text>
+<text x="180.0" y="46" text-anchor="middle" font-size="15" font-weight="bold">when it was added or first measured</text>
+<text x="180.0" y="66" text-anchor="middle" class="muted">gregoreo, 12 days old: 30,414 lines of code</text>
+<line class="grid" x1="14.0" y1="84" x2="14.0" y2="724"/><text x="14.0" y="742" text-anchor="middle" class="muted">1</text>
+<line class="grid" x1="83.0" y1="84" x2="83.0" y2="724"/><text x="83.0" y="742" text-anchor="middle" class="muted">10</text>
+<line class="grid" x1="152.0" y1="84" x2="152.0" y2="724"/><text x="152.0" y="742" text-anchor="middle" class="muted">100</text>
+<line class="grid" x1="221.0" y1="84" x2="221.0" y2="724"/><text x="221.0" y="742" text-anchor="middle" class="muted">1,000</text>
+<line class="grid" x1="290.0" y1="84" x2="290.0" y2="724"/><text x="290.0" y="742" text-anchor="middle" class="muted">10,000</text>
+<text x="14" y="98" font-size="14" font-weight="bold">Merged on master, 20 December</text>
+<text x="14" y="126">strict mypy over tests/ and bench/</text>
+<text x="14" y="170">strict mypy over gregoreo/</text>
+<text x="14" y="214">closure rule</text>
+<text x="14" y="258">no assert in gregoreo/</text>
+<text x="14" y="302">census of ignores and casts</text>
+<text x="14" y="346">pytest warnings are errors</text>
+<text x="14" y="390">process import rules (ADR 0065)</text>
+<text x="14" y="450" font-size="14" font-weight="bold">Built, on a branch not merged yet</text>
+<text x="14" y="478">pip-audit over 44 locked packages</text>
+<text x="14" y="538" font-size="14" font-weight="bold">Planned, not built</text>
+<text x="14" y="566">ruff families over tests/ and bench/</text>
+<text x="14" y="610">private accesses in tests and bench</text>
+<text x="14" y="654">ruff families over gregoreo/</text>
+<text x="14" y="698">vulture over gregoreo/</text>
+<circle class="dot" cx="284.7" cy="138" r="5.5"/>
+<text x="274.7" y="143" text-anchor="end" class="muted">8,380 errors</text>
+<circle class="dot" cx="210.8" cy="182" r="5.5"/>
+<text x="220.8" y="187" class="muted">712 errors</text>
+<circle class="dot" cx="167.7" cy="226" r="5.5"/>
+<text x="177.7" y="231" class="muted">169 helpers to fold</text>
+<circle class="dot" cx="144.2" cy="270" r="5.5"/>
+<text x="154.2" y="275" class="muted">77 asserts</text>
+<circle class="dot" cx="133.5" cy="314" r="5.5"/>
+<text x="143.5" y="319" class="muted">54 escape hatches</text>
+<circle class="dot" cx="128.7" cy="358" r="5.5"/>
+<text x="138.7" y="363" class="muted">46 failing tests</text>
+<circle class="dot" cx="88.5" cy="402" r="5.5"/>
+<text x="98.5" y="407" class="muted">12 imports across processes</text>
+<line class="zero" x1="14" y1="484" x2="14" y2="496"/>
+<text x="22" y="495" class="muted">0 known vulnerabilities</text>
+<circle class="dot-open" cx="229.0" cy="578" r="5.5"/>
+<text x="239.0" y="583" class="muted">1,305 findings</text>
+<circle class="dot-open" cx="218.7" cy="622" r="5.5"/>
+<text x="228.7" y="627" class="muted">926 accesses</text>
+<circle class="dot-open" cx="150.8" cy="666" r="5.5"/>
+<text x="160.8" y="671" class="muted">96 findings</text>
+<circle class="dot-open" cx="130.0" cy="710" r="5.5"/>
+<text x="140.0" y="715" class="muted">48 unused names</text>
+<text x="14" y="768" class="muted">Log scale; each row has its own unit.</text>
+<text x="14" y="786" class="muted">12 imports: counted by hand for the ADR.</text>
+</svg>

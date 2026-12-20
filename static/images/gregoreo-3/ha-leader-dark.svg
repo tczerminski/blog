@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="472" viewBox="0 0 480 472" role="img">
+<title>An HA pair scraping every 15 s, 3 s apart, failover_timeout 30 s: replica a is elected by its first sample at 0 s; b's samples at 3 s and 18 s are dropped and answered 204; a stops after 15 s; b at 33 s is dropped because 33 is not after 15 + 30 = 45; b at 48 s takes over, and the leader change is written in the same record as that sample; the stored series has a gap of 33 s, from 15 s to 48 s</title>
+<style>text{font-family:'DejaVu Sans', 'Bitstream Vera Sans', Verdana, Arial, Helvetica, sans-serif;fill:#e6e6e6}.m{fill:#b0b0b0}.ok{fill:#6aa8f2}.bad{fill:#ffb07f}.b{font-weight:bold}.box{fill:#2c2c2c;stroke:#6a6a6a;stroke-width:1}.ln{stroke:#6a6a6a;stroke-width:1.2;fill:none}.dash{stroke:#6a6a6a;stroke-width:1.2;stroke-dasharray:5 4;fill:none}.pk{fill:#212121;stroke:#e6e6e6;stroke-width:1.4}.pkok{fill:#212121;stroke:#6aa8f2;stroke-width:2}.pkbad{fill:#212121;stroke:#ffb07f;stroke-width:2}.dot{fill:#6aa8f2}.hollow{fill:#212121;stroke:#b0b0b0;stroke-width:2}.xl{stroke:#ffb07f;stroke-width:2.4}.gap{fill:#ffb07f;opacity:0.18}.thr{stroke:#f47230;stroke-width:2;stroke-dasharray:6 4}.cur{stroke:#f47230;stroke-width:2}.hi{fill:#4a2f20}.mark{fill:#f47230}@keyframes k1{0%,2.08%{opacity:1;transform:translate(0px,0px)}68.75%{opacity:1;transform:translate(348px,0px)}70.00%,100%{opacity:0;transform:translate(348px,0px)}}.k1{opacity:0;animation:k1 24s linear infinite}@keyframes k2{0%,2.08%{opacity:0}3.75%,100%{opacity:1}}.k2{animation:k2 24s linear infinite}@keyframes k3{0%,2.08%{opacity:0}3.33%,5.11%{opacity:1}6.36%,100%{opacity:0}}.k3{opacity:0;animation:k3 24s linear infinite}@keyframes k4{0%,2.08%{opacity:0}3.75%,100%{opacity:1}}.k4{animation:k4 24s linear infinite}@keyframes k5{0%,17.23%{opacity:0}18.90%,100%{opacity:1}}.k5{animation:k5 24s linear infinite}@keyframes k6{0%,5.11%{opacity:0}6.78%,100%{opacity:1}}.k6{animation:k6 24s linear infinite}@keyframes k7{0%,20.27%{opacity:0}21.93%,100%{opacity:1}}.k7{animation:k7 24s linear infinite}@keyframes k8{0%,5.11%{opacity:0}6.36%,21.28%{opacity:1}22.53%,100%{opacity:0}}.k8{opacity:0;animation:k8 24s linear infinite}@keyframes k9{0%,5.11%{opacity:0}6.78%,100%{opacity:1}}.k9{animation:k9 24s linear infinite}@keyframes k10{0%,22.29%{opacity:0}23.95%,100%{opacity:1}}.k10{animation:k10 24s linear infinite}@keyframes k11{0%,32.39%{opacity:0}34.05%,100%{opacity:1}}.k11{animation:k11 24s linear infinite}@keyframes k12{0%,35.42%{opacity:0}37.08%,100%{opacity:1}}.k12{animation:k12 24s linear infinite}@keyframes k13{0%,22.29%{opacity:0}23.54%,50.57%{opacity:1}51.82%,100%{opacity:0}}.k13{opacity:0;animation:k13 24s linear infinite}@keyframes k14{0%,22.29%{opacity:0}23.95%,100%{opacity:1}}.k14{animation:k14 24s linear infinite}@keyframes k15{0%,50.57%{opacity:0}52.23%,100%{opacity:1}}.k15{animation:k15 24s linear infinite}@keyframes k16{0%,50.57%{opacity:0}51.82%,65.72%{opacity:1}66.97%,100%{opacity:0}}.k16{opacity:0;animation:k16 24s linear infinite}@keyframes k17{0%,50.57%{opacity:0}52.23%,100%{opacity:1}}.k17{animation:k17 24s linear infinite}@keyframes k18{0%,65.72%{opacity:0}67.39%,100%{opacity:1}}.k18{animation:k18 24s linear infinite}@keyframes k19{0%,70.83%{opacity:0}72.50%,100%{opacity:1}}.k19{animation:k19 24s linear infinite}@keyframes k20{0%,70.83%{opacity:0}72.08%,83.33%{opacity:1}84.58%,100%{opacity:0}}.k20{opacity:0;animation:k20 24s linear infinite}@keyframes k21{0%,70.83%{opacity:0}72.50%,100%{opacity:1}}.k21{animation:k21 24s linear infinite}@keyframes k22{0%,83.33%{opacity:0}84.58%,93.75%{opacity:1}95.00%,100%{opacity:0}}.k22{opacity:0;animation:k22 24s linear infinite}@keyframes k23{0%,83.33%{opacity:0}85.00%,100%{opacity:1}}.k23{animation:k23 24s linear infinite}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style>
+<rect width="480" height="472" fill="#212121"/>
+<text x="16" y="28" font-size="18" class="b" text-anchor="start">One cluster, two replicas</text>
+<text x="16" y="50" font-size="16" class="m" text-anchor="start">scrapes every 15 s, failover_timeout 30 s</text>
+<text x="16" y="114" font-size="16" class="b" text-anchor="start">replica a</text>
+<line x1="112" y1="108" x2="460" y2="108" class="ln"/>
+<text x="16" y="164" font-size="16" class="b" text-anchor="start">replica b</text>
+<line x1="112" y1="158" x2="460" y2="158" class="ln"/>
+<text x="16" y="220" font-size="16" class="b" text-anchor="start">stored</text>
+<line x1="112" y1="214" x2="460" y2="214" class="ln"/>
+<text x="112" y="252" font-size="16" class="m" text-anchor="middle">0 s</text>
+<text x="191.091" y="252" font-size="16" class="m" text-anchor="middle">15 s</text>
+<text x="270.182" y="252" font-size="16" class="m" text-anchor="middle">30 s</text>
+<text x="349.273" y="252" font-size="16" class="m" text-anchor="middle">45 s</text>
+<text x="428.364" y="252" font-size="16" class="m" text-anchor="middle">60 s</text>
+<g class="k1"><line x1="112" y1="84" x2="112" y2="226" class="cur"/></g>
+<g class="k2"><circle cx="112.0" cy="108" r="7" class="dot"/><circle cx="112.0" cy="214" r="7" class="dot"/></g>
+<g class="k3"><rect x="8" y="272" width="464" height="25" rx="4" class="hi"/><rect x="8" y="272" width="4" height="25" class="mark"/></g>
+<g class="k4"><text x="20" y="290" font-size="16" class="ok" text-anchor="start">a@0: first sample, a is elected</text></g>
+<g class="k5"><circle cx="191.1" cy="108" r="7" class="dot"/><circle cx="191.1" cy="214" r="7" class="dot"/></g>
+<g class="k6"><circle cx="127.8" cy="158" r="7" class="hollow"/></g>
+<g class="k7"><circle cx="206.9" cy="158" r="7" class="hollow"/></g>
+<g class="k8"><rect x="8" y="298" width="464" height="25" rx="4" class="hi"/><rect x="8" y="298" width="4" height="25" class="mark"/></g>
+<g class="k9"><text x="20" y="316" font-size="16" class="m" text-anchor="start">b@3, b@18: not the leader, dropped (204)</text></g>
+<g class="k10"><text x="217.455" y="92" font-size="16" class="bad" text-anchor="start">a stops</text></g>
+<g class="k11"><line x1="349.3" y1="84" x2="349.3" y2="226" class="thr"/><text x="355.273" y="80" font-size="16" class="bad" text-anchor="start">15 + 30 = 45</text></g>
+<g class="k12"><circle cx="286.0" cy="158" r="7" class="hollow"/></g>
+<g class="k13"><rect x="8" y="324" width="464" height="25" rx="4" class="hi"/><rect x="8" y="324" width="4" height="25" class="mark"/></g>
+<g class="k14"><text x="20" y="342" font-size="16" class="m" text-anchor="start">a stops; b@33: 33 is not after 45, dropped</text></g>
+<g class="k15"><circle cx="365.1" cy="158" r="7" class="dot"/><circle cx="365.1" cy="214" r="7" class="dot"/></g>
+<g class="k16"><rect x="8" y="350" width="464" height="25" rx="4" class="hi"/><rect x="8" y="350" width="4" height="25" class="mark"/></g>
+<g class="k17"><text x="20" y="368" font-size="16" class="ok" text-anchor="start">b@48: 48 &gt; 45, b takes over (a → b)</text></g>
+<g class="k18"><circle cx="444.2" cy="158" r="7" class="dot"/><circle cx="444.2" cy="214" r="7" class="dot"/></g>
+<g class="k19"><rect x="199.1" y="203" width="158.0" height="22" class="gap"/><text x="278.091" y="220" font-size="16" class="bad" text-anchor="middle">gap 33 s</text></g>
+<g class="k20"><rect x="8" y="376" width="464" height="25" rx="4" class="hi"/><rect x="8" y="376" width="4" height="25" class="mark"/></g>
+<g class="k21"><text x="20" y="394" font-size="16" class="bad" text-anchor="start">gap 15 s to 48 s: over the 30 s timeout</text></g>
+<g class="k22"><rect x="8" y="412" width="464" height="51" rx="4" class="hi"/><rect x="8" y="412" width="4" height="51" class="mark"/></g>
+<g class="k23"><text x="20" y="430" font-size="16" class="m" text-anchor="start">A sample at exactly 45 s is still dropped;</text><text x="20" y="456" font-size="16" class="m" text-anchor="start">the leader change is in the sample's record.</text></g>
+</svg>

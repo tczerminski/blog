@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="770" viewBox="0 0 480 770" role="img">
+<title>One sample through gregoreo: cpu{host=&quot;a&quot;} = 0.97 arrives by remote write; ingest decides, before the write, phase PENDING to FIRING and alert OK to FIRING; one WAL record holds the sample at 420 and both decisions at 445 and 498, each naming 420, synced once; then apply changes the state; audit.log gets both decisions with the sample's value, synced; then the sender gets 204; query and deliver follow audit.log on their own</title>
+<style>text{font-family:'DejaVu Sans', 'Bitstream Vera Sans', Verdana, Arial, Helvetica, sans-serif;fill:#191919}.m{fill:#595959}.ok{fill:#1f6fc9}.bad{fill:#a8440f}.b{font-weight:bold}.box{fill:#f4f4f4;stroke:#9a9a9a;stroke-width:1}.ln{stroke:#9a9a9a;stroke-width:1.2;fill:none}.dash{stroke:#9a9a9a;stroke-width:1.4;stroke-dasharray:5 4;fill:none}.cause{stroke:#f47230;stroke-width:2;fill:none}.pk{fill:#ffffff;stroke:#191919;stroke-width:1.4}.pkok{fill:#ffffff;stroke:#1f6fc9;stroke-width:2}.act{fill:none;stroke:#f47230;stroke-width:2.5}.hi{fill:#fde3d2}.mark{fill:#f47230}.acc{fill:#f47230}@keyframes k1{0%,1.67%{opacity:0}2.92%,8.33%{opacity:1}9.58%,100%{opacity:0}}.k1{opacity:0;animation:k1 24s linear infinite}@keyframes k2{0%,3.32%{opacity:0;transform:translate(0px,0px)}3.33%{opacity:1;transform:translate(0px,0px)}7.92%,8.75%{opacity:1;transform:translate(0px,20px)}9.25%,100%{opacity:0;transform:translate(0px,20px)}}.k2{opacity:0;animation:k2 24s linear infinite}@keyframes k3{0%,8.33%{opacity:0}10.00%,100%{opacity:1}}.k3{animation:k3 24s linear infinite}@keyframes k4{0%,10.83%{opacity:0}12.50%,100%{opacity:1}}.k4{animation:k4 24s linear infinite}@keyframes k5{0%,8.33%{opacity:0}9.58%,15.83%{opacity:1}17.08%,100%{opacity:0}}.k5{opacity:0;animation:k5 24s linear infinite}@keyframes k6{0%,15.83%{opacity:0}17.50%,100%{opacity:1}}.k6{animation:k6 24s linear infinite}@keyframes k7{0%,18.33%{opacity:0}20.00%,100%{opacity:1}}.k7{animation:k7 24s linear infinite}@keyframes k8{0%,20.83%{opacity:0}22.50%,100%{opacity:1}}.k8{animation:k8 24s linear infinite}@keyframes k9{0%,24.17%{opacity:0}25.83%,100%{opacity:1}}.k9{animation:k9 24s linear infinite}@keyframes k10{0%,15.83%{opacity:0}17.08%,26.67%{opacity:1}27.92%,100%{opacity:0}}.k10{opacity:0;animation:k10 24s linear infinite}@keyframes k11{0%,26.67%{opacity:0}28.33%,100%{opacity:1}}.k11{animation:k11 24s linear infinite}@keyframes k12{0%,26.67%{opacity:0}27.92%,33.33%{opacity:1}34.58%,100%{opacity:0}}.k12{opacity:0;animation:k12 24s linear infinite}@keyframes k13{0%,33.33%{opacity:0}35.00%,100%{opacity:1}}.k13{animation:k13 24s linear infinite}@keyframes k14{0%,35.42%{opacity:0}37.08%,100%{opacity:1}}.k14{animation:k14 24s linear infinite}@keyframes k15{0%,38.33%{opacity:0}40.00%,100%{opacity:1}}.k15{animation:k15 24s linear infinite}@keyframes k16{0%,33.33%{opacity:0}34.58%,40.83%{opacity:1}42.08%,100%{opacity:0}}.k16{opacity:0;animation:k16 24s linear infinite}@keyframes k17{0%,40.82%{opacity:0;transform:translate(0px,0px)}40.83%{opacity:1;transform:translate(0px,0px)}47.50%,49.17%{opacity:1;transform:translate(0px,-446px)}49.67%,100%{opacity:0;transform:translate(0px,-446px)}}.k17{opacity:0;animation:k17 24s linear infinite}@keyframes k18{0%,48.33%{opacity:0}50.00%,100%{opacity:1}}.k18{animation:k18 24s linear infinite}@keyframes k19{0%,52.50%{opacity:0}54.17%,100%{opacity:1}}.k19{animation:k19 24s linear infinite}@keyframes k20{0%,55.83%{opacity:0}57.50%,100%{opacity:1}}.k20{animation:k20 24s linear infinite}@keyframes k21{0%,52.50%{opacity:0}53.75%,62.50%{opacity:1}63.75%,100%{opacity:0}}.k21{opacity:0;animation:k21 24s linear infinite}@keyframes k22{0%,55.83%{opacity:0}57.08%,62.50%{opacity:1}63.75%,100%{opacity:0}}.k22{opacity:0;animation:k22 24s linear infinite}@keyframes k23{0%,62.50%{opacity:0}64.17%,100%{opacity:1}}.k23{animation:k23 24s linear infinite}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style>
+<rect width="480" height="770" fill="#ffffff"/>
+<text x="16" y="28" font-size="18" class="b" text-anchor="start">One sample, from remote write to explain</text>
+<rect x="16" y="46" width="400" height="66" rx="4" class="box"/><text x="28" y="70" font-size="16" class="b" text-anchor="start">Prometheus / vmagent</text>
+<text x="28" y="96" font-size="16" class="m" text-anchor="start">cpu{host=&quot;a&quot;, job=&quot;api&quot;} = 0.97</text>
+<g class="k1"><rect x="13" y="43" width="406" height="72" rx="6" class="act"/></g>
+<line x1="216" y1="112" x2="216" y2="132" class="ln"/><path d="M211,130 L216,138 L221,130" class="ln"/>
+<g class="k2"><rect x="126" y="106" width="180" height="26" rx="13" class="pk"/><text x="216" y="125" font-size="16" class="" text-anchor="middle">POST /api/v1/write</text></g>
+<g transform="translate(0,26)">
+<rect x="16" y="114" width="400" height="96" rx="4" class="box"/><text x="28" y="138" font-size="16" class="b" text-anchor="start">ingest</text>
+<g class="k3"><text x="28" y="164" font-size="16" class="" text-anchor="start">registry.record: SampleAppended</text></g>
+<g class="k4"><text x="28" y="190" font-size="16" class="" text-anchor="start">cpu_high: phase and alert → FIRING</text></g>
+<g class="k5"><rect x="13" y="111" width="406" height="102" rx="6" class="act"/></g>
+<line x1="216" y1="210" x2="216" y2="230" class="ln"/><path d="M211,228 L216,236 L221,228" class="ln"/>
+<rect x="16" y="238" width="400" height="128" rx="4" class="box"/><text x="28" y="262" font-size="16" class="b" text-anchor="start">WAL: one record</text>
+<g class="k6"><text x="28" y="290" font-size="16" class="" text-anchor="start">@420 SampleAppended 0.97</text></g>
+<g class="k7"><text x="28" y="316" font-size="16" class="" text-anchor="start">@445 phase PENDING → FIRING</text><text x="404" y="316" font-size="16" class="acc" text-anchor="end">BACK 25</text></g>
+<g class="k8"><text x="28" y="342" font-size="16" class="" text-anchor="start">@498 alert OK → FIRING</text><text x="404" y="342" font-size="16" class="acc" text-anchor="end">BACK 78</text></g>
+<g class="k9"><text x="404" y="262" font-size="16" class="ok" text-anchor="end">synced</text></g>
+<g class="k10"><rect x="13" y="235" width="406" height="134" rx="6" class="act"/></g>
+<line x1="216" y1="366" x2="216" y2="386" class="ln"/><path d="M211,384 L216,392 L221,384" class="ln"/>
+<rect x="16" y="394" width="400" height="40" rx="4" class="box"/><text x="28" y="420" font-size="16" class="b" text-anchor="start">apply</text>
+<g class="k11"><text x="84" y="420" font-size="16" class="ok" text-anchor="start">state changes, after the sync</text></g>
+<g class="k12"><rect x="13" y="391" width="406" height="46" rx="6" class="act"/></g>
+<line x1="216" y1="434" x2="216" y2="454" class="ln"/><path d="M211,452 L216,460 L221,452" class="ln"/>
+<rect x="16" y="462" width="400" height="102" rx="4" class="box"/><text x="28" y="486" font-size="16" class="b" text-anchor="start">audit.log: one write</text>
+<g class="k13"><text x="28" y="512" font-size="16" class="" text-anchor="start">@420 phase → FIRING, sample 0.97</text></g>
+<g class="k14"><text x="28" y="538" font-size="16" class="" text-anchor="start">@420 alert → FIRING, sample 0.97</text></g>
+<g class="k15"><text x="404" y="486" font-size="16" class="ok" text-anchor="end">synced</text></g>
+<g class="k16"><rect x="13" y="459" width="406" height="108" rx="6" class="act"/></g>
+<g class="k17"><rect x="420" y="500" width="52" height="26" rx="13" class="pkok"/><text x="446" y="519" font-size="16" class="" text-anchor="middle">204</text></g>
+<g class="k18"><text x="446" y="44" font-size="16" class="ok" text-anchor="middle">204</text></g>
+<path d="M108,564 L108,606" class="dash"/><path d="M324,564 L324,606" class="dash"/>
+<rect x="16" y="608" width="192" height="92" rx="4" class="box"/><text x="28" y="632" font-size="16" class="b" text-anchor="start">query / explain</text>
+<rect x="224" y="608" width="192" height="92" rx="4" class="box"/><text x="236" y="632" font-size="16" class="b" text-anchor="start">deliver</text>
+<g class="k19"><text x="28" y="658" font-size="16" class="" text-anchor="start">reads audit.log</text><text x="28" y="684" font-size="16" class="m" text-anchor="start">why it fired: @420</text></g>
+<g class="k20"><text x="236" y="658" font-size="16" class="" text-anchor="start">reads audit.log</text><text x="236" y="684" font-size="16" class="m" text-anchor="start">one journal line</text></g>
+<g class="k21"><rect x="13" y="605" width="198" height="98" rx="6" class="act"/></g>
+<g class="k22"><rect x="221" y="605" width="198" height="98" rx="6" class="act"/></g>
+<g class="k23"><text x="216" y="728" font-size="16" class="m" text-anchor="middle">no process calls another</text></g>
+</g>
+</svg>

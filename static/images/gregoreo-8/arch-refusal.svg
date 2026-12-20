@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 771" width="360" height="771" role="img">
+<title>An architecture test refusing one import. A line added to gregoreo/ingest/application/store.py, import gregoreo.query.domain.episodes, breaks rule 3 (a package imports only facts and itself) and rule 5 (an application imports only the domains and its own application); through query's package init, which wires its infrastructure, 17 modules of ingest also reach the .col format, rule 12. tests/test_architecture.py fails with 19 violations</title>
+<style>
+text { font-family: 'DejaVu Sans', 'Bitstream Vera Sans', Verdana, Arial, Helvetica, sans-serif; fill: #191919; font-size: 13px; }
+.mono { font-family: 'DejaVu Sans Mono', Menlo, Consolas, monospace; }
+.muted { fill: #595959; }
+.box { fill: #fafafa; stroke: #595959; stroke-width: 1.2; }
+.grid { stroke: #e0e0e0; stroke-width: 1; }
+.code { font-family: 'DejaVu Sans Mono', Menlo, Consolas, monospace; }
+.add { fill: #2f7d4f; }
+.layer { fill: #ffffff; stroke: #595959; stroke-width: 1; }
+.hot { fill: none; stroke: #c0392b; stroke-width: 2.5; }
+.bad { fill: #c0392b; }
+.edge { fill: none; stroke: #c0392b; stroke-width: 2.5; marker-end: url(#ab); }
+.path12 { fill: none; stroke: #c0392b; stroke-width: 2; stroke-dasharray: 5 4; marker-end: url(#ab); }
+.out { fill: #fafafa; stroke: #c0392b; stroke-width: 1.5; }
+@keyframes r1 { 0%, 3.99% { opacity: 0; } 6.00%, 100% { opacity: 1; } }
+.r1 { animation: r1 22s infinite; }
+@keyframes r2 { 0%, 15.99% { opacity: 0; } 18.00%, 100% { opacity: 1; } }
+.r2 { animation: r2 22s infinite; }
+@keyframes r3 { 0%, 27.99% { opacity: 0; } 30.00%, 100% { opacity: 1; } }
+.r3 { animation: r3 22s infinite; }
+@keyframes r4 { 0%, 39.99% { opacity: 0; } 42.00%, 100% { opacity: 1; } }
+.r4 { animation: r4 22s infinite; }
+@media (prefers-reduced-motion: reduce) { .r1, .r2, .r3, .r4 { animation: none; opacity: 1; } }
+</style>
+<rect width="360" height="771" fill="#ffffff"/>
+<defs><marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker></defs>
+<text x="180.0" y="26" text-anchor="middle" font-size="15" font-weight="bold">One import, three rules</text>
+<rect class="box" x="14" y="40" width="332" height="58" rx="6"/>
+<text x="24" y="62" class="muted code">ingest/application/store.py</text>
+<text x="24" y="85" class="code add r1">+import gregoreo.query.domain.episodes</text>
+<rect class="box" x="14" y="130" width="130" height="121" rx="6"/>
+<text x="22" y="150" font-weight="bold">ingest/</text>
+<rect class="layer" x="19" y="160" width="120" height="25" rx="4"/>
+<text x="26" y="177">domain</text>
+<rect class="layer" x="19" y="190" width="120" height="25" rx="4"/>
+<text x="26" y="207">application</text>
+<rect class="layer" x="19" y="220" width="120" height="25" rx="4"/>
+<text x="26" y="237">infrastructure</text>
+<rect class="box" x="206" y="130" width="130" height="121" rx="6"/>
+<text x="214" y="150" font-weight="bold">query/</text>
+<rect class="layer" x="211" y="160" width="120" height="25" rx="4"/>
+<text x="218" y="177">__init__</text>
+<rect class="layer" x="211" y="190" width="120" height="25" rx="4"/>
+<text x="218" y="207">domain</text>
+<rect class="layer" x="211" y="220" width="120" height="25" rx="4"/>
+<text x="218" y="237">infrastructure</text>
+<rect class="box" x="14" y="286" width="332" height="61" rx="6"/>
+<text x="22" y="306" font-weight="bold">facts/</text>
+<rect class="layer" x="19" y="316" width="150" height="25" rx="4"/>
+<text x="26" y="333">domain</text>
+<rect class="layer" x="191" y="316" width="150" height="25" rx="4"/>
+<text x="198" y="333">infrastructure (.col)</text>
+<rect class="hot r2" x="19" y="190" width="120" height="25" rx="4"/><rect class="hot r2" x="211" y="190" width="120" height="25" rx="4"/>
+<path class="edge r2" d="M139 202.5 L209 202.5"/>
+<text x="175.0" y="182" text-anchor="middle" class="bad r2" font-weight="bold">rules</text>
+<text x="175.0" y="233" text-anchor="middle" class="bad r2" font-weight="bold">3 and 5</text>
+<rect class="hot r3" x="211" y="160" width="120" height="25" rx="4"/><rect class="hot r3" x="211" y="220" width="120" height="25" rx="4"/><rect class="hot r3" x="191" y="316" width="150" height="25" rx="4"/>
+<path class="path12 r3" d="M334 172.5 L337 172.5 L337 232.5 L334 232.5"/>
+<path class="path12 r3" d="M251 245 L251 314"/>
+<text x="259" y="267" class="bad r3" font-weight="bold">rule 12</text>
+<g class="r4"><rect class="out" x="14" y="381" width="332" height="330" rx="6"/>
+<text x="22" y="403" font-weight="bold" class="code bad" font-size="13">FAILED tests/test_architecture.py::</text>
+<text x="22" y="421" font-weight="bold" class="code bad" font-size="13">test_the_package_keeps_every_rule</text>
+<text x="22" y="439" class="code" font-size="13">gregoreo.ingest.application.store:</text>
+<text x="22" y="457" class="code" font-size="13">imports 'gregoreo.query.domain.episodes'</text>
+<text x="22" y="475" class="code" font-size="13">(rule 3: a package imports only facts</text>
+<text x="22" y="493" class="code" font-size="13">and itself (verify also ingest and</text>
+<text x="22" y="511" class="code" font-size="13">compact))</text>
+<text x="22" y="529" class="code" font-size="13">... imports 'gregoreo.query.domain.</text>
+<text x="22" y="547" class="code" font-size="13">episodes' (rule 5: an application</text>
+<text x="22" y="565" class="code" font-size="13">imports only the domains and its own</text>
+<text x="22" y="583" class="code" font-size="13">application)</text>
+<text x="22" y="601" class="code" font-size="13">... reaches 'gregoreo.facts.</text>
+<text x="22" y="619" class="code" font-size="13">infrastructure.compacted' through ...</text>
+<text x="22" y="637" class="code" font-size="13">-&gt; gregoreo.query -&gt; gregoreo.query.</text>
+<text x="22" y="655" class="code" font-size="13">infrastructure.series_follower -&gt; ...</text>
+<text x="22" y="673" class="code" font-size="13">(rule 12: ingest does not know the</text>
+<text x="22" y="691" class="code" font-size="13">.col format)</text>
+</g>
+<text x="180.0" y="735" text-anchor="middle" class="muted r4">and a rule 12 line for each of 16 more</text>
+<text x="180.0" y="755" text-anchor="middle" class="muted r4">modules of ingest: 19 violations</text>
+</svg>

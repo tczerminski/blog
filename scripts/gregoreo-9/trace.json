@@ -1,0 +1,371 @@
+{
+  "check": {
+    "definition": {
+      "type": "threshold",
+      "semantics": 1,
+      "name": "cpu_high",
+      "matcher": {
+        "__name__": "cpu"
+      },
+      "threshold": 0.9,
+      "debounce": {
+        "samples": 3
+      },
+      "resolve_debounce": {
+        "ms": 20000
+      },
+      "max_gap": null
+    },
+    "version": "9cf94edd916f428b",
+    "steps": [
+      {
+        "lsn": 275,
+        "t": 0,
+        "value": 0.2,
+        "phase": "OK",
+        "window": null,
+        "last_seen": 0,
+        "facts": []
+      },
+      {
+        "lsn": 317,
+        "t": 10000,
+        "value": 0.95,
+        "phase": "PENDING",
+        "window": [
+          10000,
+          1
+        ],
+        "last_seen": 10000,
+        "facts": [
+          {
+            "lsn": 342,
+            "edge": "PENDING_ENTERED",
+            "from": "OK",
+            "to": "PENDING",
+            "window": [
+              10000,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "lsn": 412,
+        "t": 20000,
+        "value": 0.95,
+        "phase": "PENDING",
+        "window": [
+          10000,
+          2
+        ],
+        "last_seen": 20000,
+        "facts": []
+      },
+      {
+        "lsn": 454,
+        "t": 30000,
+        "value": 0.3,
+        "phase": "OK",
+        "window": null,
+        "last_seen": 30000,
+        "facts": [
+          {
+            "lsn": 479,
+            "edge": "PENDING_CANCELLED",
+            "from": "PENDING",
+            "to": "OK",
+            "window": [
+              10000,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "lsn": 549,
+        "t": 40000,
+        "value": 0.95,
+        "phase": "PENDING",
+        "window": [
+          40000,
+          1
+        ],
+        "last_seen": 40000,
+        "facts": [
+          {
+            "lsn": 574,
+            "edge": "PENDING_ENTERED",
+            "from": "OK",
+            "to": "PENDING",
+            "window": [
+              40000,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "lsn": 644,
+        "t": 50000,
+        "value": 0.95,
+        "phase": "PENDING",
+        "window": [
+          40000,
+          2
+        ],
+        "last_seen": 50000,
+        "facts": []
+      },
+      {
+        "lsn": 686,
+        "t": 60000,
+        "value": 0.95,
+        "phase": "FIRING",
+        "window": null,
+        "last_seen": 60000,
+        "facts": [
+          {
+            "lsn": 711,
+            "edge": "FIRED",
+            "from": "PENDING",
+            "to": "FIRING",
+            "window": [
+              40000,
+              3
+            ]
+          },
+          {
+            "lsn": 764,
+            "alert": "OK -> FIRING"
+          }
+        ]
+      },
+      {
+        "lsn": 855,
+        "t": 70000,
+        "value": 0.4,
+        "phase": "RESOLVING",
+        "window": [
+          70000,
+          1
+        ],
+        "last_seen": 70000,
+        "facts": [
+          {
+            "lsn": 880,
+            "edge": "RESOLVING_ENTERED",
+            "from": "FIRING",
+            "to": "RESOLVING",
+            "window": [
+              70000,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "lsn": 950,
+        "t": 80000,
+        "value": 0.95,
+        "phase": "FIRING",
+        "window": null,
+        "last_seen": 80000,
+        "facts": [
+          {
+            "lsn": 975,
+            "edge": "RESOLVING_CANCELLED",
+            "from": "RESOLVING",
+            "to": "FIRING",
+            "window": [
+              70000,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "lsn": 1045,
+        "t": 90000,
+        "value": 0.4,
+        "phase": "RESOLVING",
+        "window": [
+          90000,
+          1
+        ],
+        "last_seen": 90000,
+        "facts": [
+          {
+            "lsn": 1070,
+            "edge": "RESOLVING_ENTERED",
+            "from": "FIRING",
+            "to": "RESOLVING",
+            "window": [
+              90000,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "lsn": 1140,
+        "t": 100000,
+        "value": 0.4,
+        "phase": "RESOLVING",
+        "window": [
+          90000,
+          2
+        ],
+        "last_seen": 100000,
+        "facts": []
+      },
+      {
+        "lsn": 1182,
+        "t": 110000,
+        "value": 0.4,
+        "phase": "OK",
+        "window": null,
+        "last_seen": 110000,
+        "facts": [
+          {
+            "lsn": 1207,
+            "edge": "RESOLVED",
+            "from": "RESOLVING",
+            "to": "OK",
+            "window": [
+              90000,
+              3
+            ]
+          },
+          {
+            "lsn": 1260,
+            "alert": "FIRING -> OK"
+          }
+        ]
+      }
+    ]
+  },
+  "refusals": [
+    "IllegalTransition: FIRING -> PENDING caused by SAMPLE is not a series transition",
+    "IllegalTransition: OK -> RESOLVING caused by SAMPLE is not a series transition",
+    "MalformedState: threshold state's window does not fit phase OK"
+  ],
+  "quarantine": {
+    "failed_lsn": 307,
+    "fact_lsn": 332,
+    "event": "CheckQuarantined(identity='skips@ee6851fd1127c74f', failed_lsn=307, cause=QuarantineCause(labels=Labels(pairs=(('__name__', 'cpu'),)), timestamp=2, value=1.0, lsn=307), error=ErrorValue(type='IllegalTransition', message='OK -> RESOLVING caused by SAMPLE is not a series transition'), at=1234)",
+    "threshold": 0.5,
+    "value": 1.0,
+    "phase_facts": 0
+  },
+  "deliver": {
+    "steps": [
+      {
+        "call": "Journal(path)",
+        "deliverer": null,
+        "tail": "COMPLETE",
+        "last": null
+      },
+      {
+        "call": "Deliverer(source, journal)",
+        "deliverer": "RESUMING",
+        "tail": "COMPLETE"
+      },
+      {
+        "call": "poll()",
+        "notified": 1,
+        "deliverer": "FOLLOWING",
+        "tail": "COMPLETE"
+      },
+      {
+        "call": "poll()",
+        "notified": 0,
+        "deliverer": "FOLLOWING",
+        "tail": "COMPLETE"
+      },
+      {
+        "call": "poll()",
+        "notified": 1,
+        "deliverer": "FOLLOWING",
+        "tail": "COMPLETE"
+      },
+      {
+        "call": "stop()",
+        "deliverer": "STOPPED",
+        "tail": "COMPLETE"
+      },
+      {
+        "call": "poll()",
+        "refused": "IllegalTransition: no transition from State.STOPPED on Event.POLLED",
+        "deliverer": "STOPPED"
+      }
+    ],
+    "moves": [
+      [
+        "Journal.Tail",
+        "TORN",
+        "SEALED",
+        "COMPLETE"
+      ],
+      [
+        "Deliverer.State",
+        "RESUMING",
+        "POLLED",
+        "FOLLOWING"
+      ],
+      [
+        "Journal.Tail",
+        "COMPLETE",
+        "APPENDED",
+        "UNSYNCED"
+      ],
+      [
+        "Journal.Tail",
+        "UNSYNCED",
+        "SYNCED",
+        "COMPLETE"
+      ],
+      [
+        "Deliverer.State",
+        "FOLLOWING",
+        "POLLED",
+        "FOLLOWING"
+      ],
+      [
+        "Deliverer.State",
+        "FOLLOWING",
+        "POLLED",
+        "FOLLOWING"
+      ],
+      [
+        "Journal.Tail",
+        "COMPLETE",
+        "APPENDED",
+        "UNSYNCED"
+      ],
+      [
+        "Journal.Tail",
+        "UNSYNCED",
+        "SYNCED",
+        "COMPLETE"
+      ],
+      [
+        "Deliverer.State",
+        "FOLLOWING",
+        "STOP_ASKED",
+        "STOPPED"
+      ],
+      [
+        "Deliverer.State",
+        "STOPPED",
+        "POLLED",
+        "refused"
+      ]
+    ],
+    "journal": [
+      "{\"audit_offset\":0,\"audit_index\":0,\"lsn\":1,\"check\":\"hot\"",
+      "{\"notification\":\"alert_transition\",\"audit_offset\":10,\"audit_index\":0,\"lsn\":7,\"check\":\"hot\",\"version\":\"943957419da6c4e1\",\"group\":{},\"from\":\"ok\",\"to\":\"firing\",\"timestamp\":1007,\"cause\":\"sample\",\"series\":{\"__name__\":\"temp\",\"host\":\"a\"},\"value\":0.95}",
+      "{\"notification\":\"alert_transition\",\"audit_offset\":20,\"audit_index\":0,\"lsn\":9,\"check\":\"hot\",\"version\":\"943957419da6c4e1\",\"group\":{},\"from\":\"firing\",\"to\":\"ok\",\"timestamp\":1009,\"cause\":\"sample\",\"series\":{\"__name__\":\"temp\",\"host\":\"a\"},\"value\":0.95}"
+    ]
+  }
+}

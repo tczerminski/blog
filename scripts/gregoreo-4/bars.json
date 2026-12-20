@@ -1,0 +1,142 @@
+{
+  "seg_vs_col": {
+    "source": "gregoreo ADR 0040, Measurements",
+    "rows": [
+      [
+        "8 MiB segments: .seg",
+        25.11,
+        "seg"
+      ],
+      [
+        "8 MiB segments: .col",
+        1.135,
+        "col"
+      ],
+      null,
+      [
+        "1 MiB segments: .seg",
+        26.0,
+        "seg"
+      ],
+      [
+        "1 MiB segments: .col",
+        2.428,
+        "col"
+      ]
+    ]
+  },
+  "gap": {
+    "source": ".col, blocks and VictoriaMetrics rows: gregoreo ADR 0041. Rounded blocks and timestamps alone: gregoreo's column_codec over the first 4,088 samples of every corpus series, dev container, 2026-12-20; rounded blocks include the 12-byte block head (0.003 B/sample) so they compare with the ADR's blocks row",
+    "rows": [
+      [
+        "15 s: gregoreo .col",
+        1.05,
+        "col"
+      ],
+      [
+        "15 s: gregoreo blocks",
+        1.043,
+        "sub"
+      ],
+      [
+        "15 s: blocks, values rounded to 12 digits",
+        1.002,
+        "sub"
+      ],
+      [
+        "15 s: gregoreo timestamps alone",
+        0.535,
+        "sub"
+      ],
+      [
+        "15 s: VictoriaMetrics with its index",
+        0.495,
+        "vm"
+      ],
+      [
+        "15 s: VictoriaMetrics storage",
+        0.459,
+        "vm"
+      ],
+      null,
+      [
+        "1 s: gregoreo .col",
+        0.947,
+        "col"
+      ],
+      [
+        "1 s: gregoreo blocks",
+        0.94,
+        "sub"
+      ],
+      [
+        "1 s: blocks, values rounded to 12 digits",
+        0.912,
+        "sub"
+      ],
+      [
+        "1 s: gregoreo timestamps alone",
+        0.503,
+        "sub"
+      ],
+      [
+        "1 s: VictoriaMetrics with its index",
+        0.425,
+        "vm"
+      ],
+      [
+        "1 s: VictoriaMetrics storage",
+        0.407,
+        "vm"
+      ]
+    ]
+  },
+  "block_length": {
+    "source": "gregoreo ADR 0041, Measurements (15 s corpus)",
+    "rows": [
+      [
+        "26 a series: blocks",
+        3.03,
+        "sub"
+      ],
+      [
+        "26 a series: whole .col",
+        5.254,
+        "col"
+      ],
+      null,
+      [
+        "64: blocks",
+        2.074,
+        "sub"
+      ],
+      [
+        "64: whole .col",
+        2.867,
+        "col"
+      ],
+      null,
+      [
+        "512: blocks",
+        1.218,
+        "sub"
+      ],
+      [
+        "512: whole .col",
+        1.306,
+        "col"
+      ],
+      null,
+      [
+        "4,088: blocks",
+        1.043,
+        "sub"
+      ],
+      [
+        "4,088: whole .col",
+        1.05,
+        "col"
+      ]
+    ]
+  }
+}

@@ -17,6 +17,15 @@ aliases = []
 draft = false
 +++
 
+Part 10 explains why one segment of the log has two layouts, a `.seg` in
+arrival order for the writer and a `.col` by series for readers, and why
+the reads live in a separate `query` process that shares only the files. A
+closed segment takes 22 times fewer bytes as a `.col`, and a start that
+checks older segments without reading them read 2,207,089 bytes with 40
+closed 1 MiB segments, where it had read 84,579,758.
+
+The [series start page](/gregoreo/) has a glossary of its terms and suggested reading orders.
+
 <!--
 Where every claim and number comes from. gregoreo repository; "audit-fixes"
 is the unmerged worktree .worktrees/audit-fixes (HEAD 7c51445 when revised;

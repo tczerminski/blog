@@ -17,6 +17,15 @@ aliases = []
 draft = false
 +++
 
+Part 3 writes a Prometheus remote write receiver with no runtime
+dependencies and points a real Prometheus 3.17 and vmagent 1.158 at it, to
+see what the senders do with status codes, lost answers and retries. One
+finding shapes the design: a receiver that keeps both copies from an HA
+pair halves a count debounce, so an alert meant to wait 30 s fires after
+15 s, and gregoreo accepts one leader per cluster instead.
+
+The [series start page](/gregoreo/) has a glossary of its terms and suggested reading orders.
+
 <!--
 Sources (gregoreo repo, as of origin/master 43cfd79):
 - Decoders, status codes, limits, idempotent resends, writer thread,

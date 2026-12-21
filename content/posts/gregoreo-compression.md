@@ -17,6 +17,15 @@ aliases = []
 draft = false
 +++
 
+Part 5 compacts closed segments of the log into a lossless columnar `.col`,
+from 25.11 bytes a sample to 1.135 on real node_exporter data, and compares
+it with VictoriaMetrics on the same committed samples. gregoreo takes 2.1 to
+2.3 times VictoriaMetrics' bytes, and the gap is timestamps: they alone take
+0.535 bytes a sample at 15 s, more than VictoriaMetrics' whole storage at
+0.459.
+
+The [series start page](/gregoreo/) has a glossary of its terms and suggested reading orders.
+
 <!--
 Where every number comes from (gregoreo repo, master; all ADRs also checked
 in the audit-fixes worktree, same text):

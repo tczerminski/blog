@@ -17,6 +17,14 @@ aliases = []
 draft = false
 +++
 
+Part 7 explains two style rules in gregoreo's Python: a type that is one
+class's state lives inside that class, and a function used by one function
+lives inside it as a closure. The day after the rule was written, a test
+found 169 helpers that broke it, and folding them met every trap of
+closures, from late binding to pickling, each with a runnable example.
+
+The [series start page](/gregoreo/) has a glossary of its terms and suggested reading orders.
+
 <!--
 Publishing condition: keep draft = true until parts 3 to 6 are published.
 Everything linked below is on origin/master (b0efcec, after PR #27, 43cfd79).

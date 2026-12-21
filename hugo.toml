@@ -62,6 +62,10 @@ style = "github-dark"
   weight = 1
   url  = "posts/"
 [[menu.main]]
-  name = "About"
+  name = "Gregoreo"
   weight = 2
+  url = "gregoreo/"
+[[menu.main]]
+  name = "About"
+  weight = 3
   url = "about/"

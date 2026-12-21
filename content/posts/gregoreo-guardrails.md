@@ -17,6 +17,15 @@ aliases = []
 draft = false
 +++
 
+Part 8 measures what it cost to add machine checks (strict mypy, an
+architecture test, the closure rule, warnings as errors) on day 13 instead
+of day 1. On 7 December strict mypy found 7 errors in 480 lines; on 19
+December it found 450, and after the late closure folds 712, among them 147
+`union-attr` errors inside closures that existed only because the checks
+came late.
+
+The [series start page](/gregoreo/) has a glossary of its terms and suggested reading orders.
+
 <!--
 Publishing condition: keep draft = true until the audit-fixes branch is
 merged into master. At 2026-12-20 22:00 it is not pushed (49 commits ahead

@@ -17,6 +17,15 @@ aliases = []
 draft = false
 +++
 
+Part 6 is about the program around the log: facts that are never changed,
+each check decision written in the same WAL record as the sample that
+caused it, and an audit log that keeps those decisions after retention
+deletes the samples. The audit grows with edges and the WAL with samples: a
+series scraped every 15 s writes 5,760 samples a day, and one that fires
+and resolves once that day writes five decisions.
+
+The [series start page](/gregoreo/) has a glossary of its terms and suggested reading orders.
+
 <!--
 Sources (gregoreo repository, worktree .worktrees/audit-fixes, branch
 audit-fixes at 7c51445, 49 commits ahead of origin/master; unless said,

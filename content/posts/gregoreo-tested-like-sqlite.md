@@ -17,6 +17,14 @@ aliases = []
 draft = false
 +++
 
+Part 4 applies SQLite's way of testing (full branch coverage, a power cut
+at each of 282 system calls, fuzzed decoders) to code written by AI agents,
+with the tests and the code written by two separate agents. Where one agent
+wrote both, reviews found 29 to 45% of their mutants alive; with a separate
+test author and a mutation pass before review, 0 to 6.5%.
+
+The [series start page](/gregoreo/) has a glossary of its terms and suggested reading orders.
+
 <!--
 Publishing condition: keep draft = true until the audit-fixes branch is
 merged into master. At 2026-12-20 it is not pushed (31 commits ahead of

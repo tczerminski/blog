@@ -17,6 +17,14 @@ aliases = []
 draft = false
 +++
 
+Part 9 shows why every lifecycle in gregoreo is an explicit state machine
+with one transition table: every edge gets a name, so it can be written as
+a fact, refused when nobody drew it, and tested against a model written by
+hand. The check's table has 13 rows, and a test writes them out by hand and
+checks that each of the other 35 combinations is refused.
+
+The [series start page](/gregoreo/) has a glossary of its terms and suggested reading orders.
+
 <!--
 Publishing condition: keep draft = true until parts 6 to 8 are published.
 Everything quoted and linked below is on gregoreo's master (checked with

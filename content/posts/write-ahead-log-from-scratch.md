@@ -16,6 +16,15 @@ aliases = []
 draft = false
 +++
 
+Part 1 builds the write-ahead log that everything in gregoreo is rebuilt
+from, and the recovery rule that tells a torn write from corruption: if
+anything valid follows an invalid record, it wasn't a torn write. That rule
+replaced a heuristic that treated the last 64 KiB of the file as a possible
+torn tail, where about 1,600 acknowledged sample records could have been
+silently truncated.
+
+The [series start page](/gregoreo/) has a glossary of its terms and suggested reading orders.
+
 # Gregoreo, part 1: A Write-Ahead Log for a Database That Watches
 
 ## The problem

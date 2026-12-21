@@ -1,7 +1,7 @@
 +++
 authors = ["Tomasz Czermiński"]
 title = "Gregoreo, part 8: A Rule a Machine Checks Costs Least on the First Day"
-date = "2026-12-20T19:00:00+01:00"
+date = "2027-01-25T09:00:00+01:00"
 description = "Part 8 of gregoreo: the machine checks gregoreo got on day 13 instead of day 1, what each found, what the late start cost beyond the backlog itself, and the checks still not built."
 tags = [
     "static-analysis",
@@ -112,7 +112,7 @@ Numbers and their sources:
 gregoreo's first commit is from 7 December. Twelve days later its Python
 package had 30,414 lines and its tests and benchmarks another 93,500. AI
 agents wrote nearly all of it, as
-[part 5](/posts/gregoreo-tested-like-sqlite/#who-does-the-work) describes.
+[part 4](/posts/gregoreo-tested-like-sqlite/#who-does-the-work) describes.
 On 19 December a branch started adding checks that could have been there
 on 7 December: a strict type checker, a test for a style rule about
 closures, warnings as errors. Each found a backlog on its first run. The
@@ -379,7 +379,7 @@ project:
 * A style rule the project cares about, as a test, if no linter knows it.
 * A dependency audit in CI and nightly, outside the gates.
 * Mutants written by hand against every diff before review, as
-  [part 5](/posts/gregoreo-tested-like-sqlite/#the-mutation-pass-moved-from-the-review-into-the-round)
+  [part 4](/posts/gregoreo-tested-like-sqlite/#the-mutation-pass-moved-from-the-review-into-the-round)
   describes.
 
 Each belongs in the single command that agents must run before they

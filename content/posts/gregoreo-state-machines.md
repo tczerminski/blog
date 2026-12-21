@@ -1,7 +1,7 @@
 +++
 authors = ["Tomasz Czermiński"]
 title = "Gregoreo, part 9: Every Edge a Fact, the State Machines Under the Alerts"
-date = "2026-12-20T20:00:00+01:00"
+date = "2027-02-01T09:00:00+01:00"
 description = "Part 9 of gregoreo: why every lifecycle in gregoreo is an explicit state machine with one transition table, how the check's debounce makes it an extended state machine with bounded variables, and what the table buys: every transition named, so it can be explained, refused when nobody drew it, and tested edge by edge."
 tags = [
     "state-machines",
@@ -120,7 +120,7 @@ Sources (gregoreo repository, audit-fixes worktree, 2026-12-20):
   gregoreo/*/docs/: 8 in checks.md, 1 in ADR 0043.
 - AI agents: commits touching phases.py, lifecycle.py, second_look.py,
   test_phase_machine.py and test_lifecycle.py carry "Co-Authored-By: Claude"
-  trailers; roles as in part 5 (ADR 0047).
+  trailers; roles as in part 4 (ADR 0047).
 -->
 
 # Gregoreo, part 9: Every Edge a Fact, the State Machines Under the Alerts
@@ -151,7 +151,7 @@ written as a fact and pointed at, it can be refused when nobody drew it,
 and it can be tested edge by edge against a model someone wrote by hand.
 This post is about that.
 
-As in [part 5](/posts/gregoreo-tested-like-sqlite/), the code and the
+As in [part 4](/posts/gregoreo-tested-like-sqlite/), the code and the
 tests below were written and reviewed by AI agents under rules I set. The
 figures are drawn from a trace of gregoreo's real code: every phase,
 counter and LSN in them is one the code computed.

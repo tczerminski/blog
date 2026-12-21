@@ -9,6 +9,12 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
+  # Rebuilds daily, so a post dated in the future appears on its date
+  # (Hugo leaves future-dated posts out of the build). 08:05 UTC is 09:05
+  # in Poland in winter, just after the 09:00 publication times.
+  schedule:
+    - cron: "5 8 * * *"
+
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read

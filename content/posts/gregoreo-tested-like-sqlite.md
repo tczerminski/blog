@@ -1,8 +1,8 @@
 +++
 authors = ["Tomasz Czermiński"]
-title = "Gregoreo, part 5: Tested Like SQLite, by Agents That Don't Grade Their Own Work"
-date = "2026-12-20T16:00:00+01:00"
-description = "Part 5 of gregoreo: SQLite-style testing (full branch coverage, a power cut at every system call, fuzzed decoders) with AI agents doing the work, and why the agent that writes the tests must never be the one that writes the code."
+title = "Gregoreo, part 4: Tested Like SQLite, by Agents That Don't Grade Their Own Work"
+date = "2026-12-28T09:00:00+01:00"
+description = "Part 4 of gregoreo: SQLite-style testing (full branch coverage, a power cut at every system call, fuzzed decoders) with AI agents doing the work, and why the agent that writes the tests must never be the one that writes the code."
 tags = [
     "testing",
     "mutation-testing",
@@ -53,7 +53,7 @@ Numbers and their sources (gregoreo repository unless said):
   closures-guard was dispatched on opus (closures-guard ledger).
 - In-round mutation pass: closures-guard ledger, "Ruling (process, from
   round 5)" (2026-12-19); audit-fixes ledger, "Process:" line and the note
-  "Found by the blog part 5 review"; recorded in ADR 0047's amendment and
+  "Found by the blog part 4 review"; recorded in ADR 0047's amendment and
   AGENTS.md in 2341c4f (audit-fixes, 2026-12-20).
 - 5 of 17 (4 survivors plus 1 killed only by a hang, counted as surviving),
   7 of 29, 9 of 30: closures-guard rereview-3.md, rereview-4.md,
@@ -94,7 +94,7 @@ Numbers and their sources (gregoreo repository unless said):
   audit-fixes ledger.
 -->
 
-# Gregoreo, part 5: Tested Like SQLite, by Agents That Don't Grade Their Own Work
+# Gregoreo, part 4: Tested Like SQLite, by Agents That Don't Grade Their Own Work
 
 [Part 1](/posts/write-ahead-log-from-scratch/) built a write-ahead log, and
 [part 2](/posts/gregoreo-checks-in-the-write-path/) put alerting checks

@@ -1,7 +1,7 @@
 +++
 authors = ["Tomasz Czermiński"]
 title = "Gregoreo, part 7: A Closure Reads Its Names When It Runs"
-date = "2026-12-20T18:00:00+01:00"
+date = "2027-01-18T09:00:00+01:00"
 description = "Part 7 of gregoreo: why its Python nests a class's state inside the class and folds every single-use helper into its caller, what a test that enforces it found, and the traps of closures (late binding, nonlocal, shadowing, tests, mutation testing, mypy, pickling, cost), each with a runnable example."
 tags = [
     "python",
@@ -130,7 +130,7 @@ that function, as a closure. On 18 December the rules were written down. A
 day later a test scanned the package and found 169 helpers that broke the
 second one. AI agents folded every one of them on the same branch: Claude
 Opus 5.5 wrote the code, and most reviews ran on Claude Fable 5.2
-([part 5](/posts/gregoreo-tested-like-sqlite/#who-does-the-work) has who
+([part 4](/posts/gregoreo-tested-like-sqlite/#who-does-the-work) has who
 does what).
 
 What I took from that refactoring is one fact about Python: a closure reads
@@ -579,7 +579,7 @@ skips nested classes and can't run the tests that hold the style was
 weighed against the style, and on 20 December, before the nightly job
 reached the main branch, the project dropped the tool, the job and its
 configuration. Mutation testing itself stayed, by hand, in every round
-([part 5](/posts/gregoreo-tested-like-sqlite/#the-mutation-pass-moved-from-the-review-into-the-round)
+([part 4](/posts/gregoreo-tested-like-sqlite/#the-mutation-pass-moved-from-the-review-into-the-round)
 tells how it moved there). A mutant written by hand goes into a
 closure's line or a nested class's method as easily as anywhere else.
 

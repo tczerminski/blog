@@ -1,0 +1,16 @@
+{{- /*
+  A link to another post resolves through the site, so a post scheduled for
+  a later date (a future date is not built) reads as plain text until the
+  daily build that publishes it; from then on the same source renders the
+  link. Every other link renders as the theme's own hook does.
+*/ -}}
+{{- $u := urls.Parse .Destination -}}
+{{- if and (not $u.IsAbs) (strings.HasPrefix $u.Path "/posts/") -}}
+  {{- with site.GetPage (strings.TrimSuffix "/" $u.Path) -}}
+<a href="{{ .RelPermalink }}{{ with $u.Fragment }}#{{ . }}{{ end }}"{{ with $.Title }} title="{{ . }}"{{ end }}>{{ $.Text | safeHTML }}</a>
+  {{- else -}}
+{{ .Text | safeHTML }}
+  {{- end -}}
+{{- else -}}
+<a href="{{ .Destination | safeURL }}"{{ with .Title}} title="{{ . }}"{{ end }} {{ if findRE "^(https?:)?//" (lower .Destination) }} class="external-link" target="_blank" rel="noopener"{{ end }}>{{ .Text | safeHTML }}</a>
+{{- end -}}

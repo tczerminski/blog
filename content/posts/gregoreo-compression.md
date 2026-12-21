@@ -1,8 +1,8 @@
 +++
 authors = ["Tomasz Czermiński"]
-title = "Gregoreo, part 4: From 25 Bytes a Sample to One, and Why Timestamps Are Half of It"
-date = "2026-12-20T15:00:00+01:00"
-description = "Part 4 of gregoreo: closed WAL segments compacted into a lossless columnar .col file (25.11 to 1.135 bytes a sample), a committed corpus to compare it with VictoriaMetrics on the same samples, and the measurement that says the gap is timestamps, not value precision."
+title = "Gregoreo, part 5: From 25 Bytes a Sample to One, and Why Timestamps Are Half of It"
+date = "2027-01-04T09:00:00+01:00"
+description = "Part 5 of gregoreo: closed WAL segments compacted into a lossless columnar .col file (25.11 to 1.135 bytes a sample), a committed corpus to compare it with VictoriaMetrics on the same samples, and the measurement that says the gap is timestamps, not value precision."
 tags = [
     "databases",
     "storage",
@@ -47,7 +47,7 @@ in the audit-fixes worktree, same text):
   8,480,366 / 84,579,758 (4 / 40 closed 1 MiB .seg files) before vs
   2,185,921 / 2,207,089 after: ADR 0042 "Measurements" (.seg-only bench).
 - Hash chain and crash sweeps are not in parts 1-3; the chain is described
-  in place, the sweeps are part 5.
+  in place, the sweeps are part 4.
 - Codec corpus: 641 series; node-15s 4,200 samples/series, node-1s 4,496;
   about 3 MB each; 75 min / 17.5 h to record; two sleep gaps; repaired
   process_start_time_seconds; VictoriaMetrics v1.158.0: ADR 0041 and
@@ -118,7 +118,7 @@ bench/corpus/node-15s.jsonl.zst:
 compaction.svg is a schematic of the order in compactor.py / compacted.py.
 -->
 
-# Gregoreo, part 4: From 25 Bytes a Sample to One, and Why Timestamps Are Half of It
+# Gregoreo, part 5: From 25 Bytes a Sample to One, and Why Timestamps Are Half of It
 
 [Part 1](/posts/write-ahead-log-from-scratch/) built the write-ahead log,
 [part 2](/posts/gregoreo-checks-in-the-write-path/) put checks in its write
@@ -341,7 +341,7 @@ and recovery deletes any `.col` beside it. After the fact, the `.col` holds
 it and must be there, of the size the fact records, or a start refuses;
 `gregoreo verify`, a separate read-only command, checks the hash. Every
 crash point leaves exactly one form that recovery accepts, and the
-[crash sweeps of part 5](/posts/gregoreo-tested-like-sqlite/#each-crash-test-sees-a-different-kind-of-bug)
+[crash sweeps of part 4](/posts/gregoreo-tested-like-sqlite/#each-crash-test-sees-a-different-kind-of-bug)
 check every one of them. Once committed, the `.col` is the only copy of
 that segment, the WAL in another form, which
 [part 10](/posts/gregoreo-seg-and-col/) takes further: a `.col` is not a

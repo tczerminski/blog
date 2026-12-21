@@ -1,7 +1,7 @@
 +++
 authors = ["Tomasz Czermiński"]
 title = "Gregoreo, part 6: The Log at the Heart, and Facts That Explain Every Alert"
-date = "2026-12-20T17:00:00+01:00"
+date = "2027-01-11T09:00:00+01:00"
 description = "Part 6 of gregoreo: why domain-driven design and event sourcing fit an alerting database, how each decision is written with the sample that caused it and never changed, why the audit log is the one to explain an alert from, and how one writer lets every other process work alone."
 tags = [
     "databases",
@@ -309,7 +309,7 @@ so a closed segment changed or swapped afterwards no longer matches the
 hash its successor carries; the active segment isn't chained yet. Two
 things touch old segments, and neither edits a fact: compaction rewrites a closed segment's form into
 a `.col` only after proving it lossless
-([part 4](/posts/gregoreo-compression/#lossless-proven-before-anything-is-written)),
+([part 5](/posts/gregoreo-compression/#lossless-proven-before-anything-is-written)),
 and retention deletes whole segments.
 
 Replaying from zero would grow with the log, so each segment starts with
@@ -456,7 +456,7 @@ Everything that can move off the writer does. Each HTTP request is
 decoded on its own thread. A segment's compaction is built in a spawned
 child; the writer thread writes the result in slices between batches and
 commits it with a `SegmentCompacted` fact
-([part 4](/posts/gregoreo-compression/#built-in-a-child-committed-by-a-fact)).
+([part 5](/posts/gregoreo-compression/#built-in-a-child-committed-by-a-fact)).
 Charts and explanations run in `query`. Only the delivery round, which
 writes `DeliveryFailing`, still runs inside `ingest`.
 

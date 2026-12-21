@@ -485,7 +485,7 @@ there as a new fact with its provenance (the source shard and LSN), so
 every decision still has one order and can still be traced to its
 source. The ADR rejected a global query at evaluation time, which brings
 polling back, and a shared global store, which would be a second writer.
-gregoreo runs as one shard today.
+None of it exists yet: gregoreo runs as one shard today.
 
 ## Gaps and costs
 

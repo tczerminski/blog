@@ -18,9 +18,9 @@ draft = false
 +++
 
 On 7 December strict mypy found 7 errors in gregoreo's 480 lines. On 19
-December, the day it became a gate, it found 450, and 712 once the closure
-rule had folded 169 helpers: 147 of those were `union-attr` errors inside
-closures. Other parts of the series, and its glossary, are listed on
+December it found 450 on master, and 712 on the branch where the closure
+rule had just folded 169 helpers: 147 of the 712 were `union-attr` errors
+inside closures. Other parts of the series, and its glossary, are listed on
 [the start page](/gregoreo/).
 
 <!--

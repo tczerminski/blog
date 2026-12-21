@@ -1,6 +1,6 @@
 +++
 authors = ["Tomasz Czermiński"]
-title = "Gregoreo, part 6: The Log at the Heart, and Facts That Explain Every Alert"
+title = "Gregoreo, part 6: Every alert explained from facts in one log"
 date = "2027-01-11T09:00:00+01:00"
 description = "Part 6 of gregoreo: why domain-driven design and event sourcing fit an alerting database, how each decision is written with the sample that caused it and never changed, why the audit log is the one to explain an alert from, and how one writer lets every other process work alone."
 tags = [
@@ -17,14 +17,13 @@ aliases = []
 draft = false
 +++
 
-Part 6 is about the program around the log: facts that are never changed,
-each check decision written in the same WAL record as the sample that
-caused it, and an audit log that keeps those decisions after retention
-deletes the samples. The audit grows with edges and the WAL with samples: a
-series scraped every 15 s writes 5,760 samples a day, and one that fires
-and resolves once that day writes five decisions.
+A series scraped every 15 s writes 5,760 samples a day; if it fires and
+resolves once that day, it writes five decisions. gregoreo writes each
+decision in the same WAL record as the sample that caused it, and copies
+it to an audit log that retention never deletes, so why an alert fired can
+still be read after its samples are gone.
 
-The [series start page](/gregoreo/) has a glossary of its terms and suggested reading orders.
+The earlier parts, and a glossary, are on [the series page](/gregoreo/).
 
 <!--
 Sources (gregoreo repository, worktree .worktrees/audit-fixes, branch
@@ -158,26 +157,18 @@ Every ADR linked below is on origin/master (checked with git show
 origin/master:<path> on 2026-12-20).
 -->
 
-# Gregoreo, part 6: The Log at the Heart, and Facts That Explain Every Alert
+# Gregoreo, part 6: Every alert explained from facts in one log
 
-[Part 1](/posts/write-ahead-log-from-scratch/) built a write-ahead log,
-[part 2](/posts/gregoreo-checks-in-the-write-path/) put alerting checks
-into its write path, and parts [3](/posts/gregoreo-remote-write/) to
-[5](/posts/gregoreo-compression/) were about what goes into that
-log, how it is tested, and how it shrinks. This part is about the shape of
-the program around the log: event sourcing, domain-driven design, and
-processes that share nothing but files.
+Parts [1](/posts/write-ahead-log-from-scratch/) to
+[5](/posts/gregoreo-compression/) built the log, put checks in its write
+path and shrank it. This one covers the rest of the program: how a
+decision gets into the log, and how the other processes read it.
 
 The project's instructions open with one sentence: a time-series database
 that runs alerting checks in the write path, so every alert can be
-replayed and explained, by people and by agents, from one log. The finding
-of this post is what makes "explained" true. A check's decision is
-written into the WAL in the same record as the sample that caused it, and
-names that sample. Nothing is changed after it is written: a correction is
-a new fact. And a second log, the audit, keeps every decision with its
-sample long after retention has deleted the WAL that held them. So "why
-did this fire?" is answered by facts that were written when it happened,
-not by a query run again today.
+replayed and explained, by people and by agents, from one log. A
+decision names the sample that caused it, and nothing is changed after it
+is written: a correction is a new fact.
 
 ## The problem with "why did it fire?"
 
@@ -233,8 +224,8 @@ so that it can be in the record. Then both decisions go to `audit.log`
 with a readable copy of the sample, and only then does the sender get its
 204. `query` and `deliver` read `audit.log` on their own schedule.
 
-The `DeliveryFailing` at 543 is real too: no `ingest` has a notifier yet.
-More on that at the end.
+The `DeliveryFailing` at 543 is real too: no `ingest` has a notifier yet
+(see [the last section](#gaps-and-costs)).
 
 ## Facts are past-tense domain events
 
@@ -272,9 +263,8 @@ two leaves samples without decisions); or the sample's own record,
 decided before the write. It chose the last. Every edge of a series'
 lifecycle is recorded, PENDING included.
 
-A decision that is only recomputed is a claim about what today's code
-does with old samples. One that is written down is a claim about what
-happened, and no release can rewrite it. A start also checks the
+A recomputed decision changes when a release changes `evaluate`. A
+recorded one doesn't. A start also checks the
 recorded decisions since the newest snapshot against what the code
 decides, and takes a check that disagrees out of service with a
 `CheckQuarantined` fact; the recorded decisions stay.
@@ -391,7 +381,6 @@ port into `ingest`, not built yet) as a fact,
 such as a `SegmentAudited` (the name is provisional), and retention
 deletes a segment only after that fact, the way a `.seg` goes only after
 its `SegmentCompacted`. A stopped audit therefore holds retention back.
-That is decided, not built.
 
 ## Derived files, and problems as facts
 
@@ -496,9 +485,9 @@ there as a new fact with its provenance (the source shard and LSN), so
 every decision still has one order and can still be traced to its
 source. The ADR rejected a global query at evaluation time, which brings
 polling back, and a shared global store, which would be a second writer.
-None of this is built; gregoreo runs as one shard today.
+gregoreo runs as one shard today.
 
-## What is not built, and what it costs
+## Gaps and costs
 
 The `DeliveryFailing` at 543 is the most visible gap. Since
 [part 2](/posts/gregoreo-checks-in-the-write-path/#delivering-decisions-at-least-once),
@@ -527,8 +516,3 @@ must fit in one 64 KiB record, so a new series with very long labels that
 fires on its first sample is refused. Every fact goes through one writer.
 And every change of the domain updates the glossary, the event storm and
 an ADR in the same commit.
-
-These costs buy an answer when someone asks why an alert fired at 03:12
-last Tuesday, or last year. The audit still holds
-the edge, the sample that took it and its value, written when it was
-decided and never changed since.

@@ -1,6 +1,6 @@
 +++
 authors = ["Tomasz Czermiński"]
-title = "Gregoreo, part 7: A Closure Reads Its Names When It Runs"
+title = "Gregoreo, part 7: A closure reads its names when it runs"
 date = "2027-01-18T09:00:00+01:00"
 description = "Part 7 of gregoreo: why its Python nests a class's state inside the class and folds every single-use helper into its caller as a closure, and three closure traps that hold in any Python codebase (late binding, mutation testing, pickling), each with a runnable example."
 tags = [
@@ -17,11 +17,11 @@ aliases = []
 draft = false
 +++
 
-Part 7 explains two style rules in gregoreo's Python: a type that is one
-class's state lives inside that class, and a function used by one function
-lives inside it as a closure. The day after the rule was written, a test
-found 169 helpers that broke it, and folding them met every trap of
-closures, from late binding to pickling, each with a runnable example.
+gregoreo's Python keeps a type that is one class's state inside that
+class, and a function used by one function inside it as a closure. The day
+after the rule was written a test found 169 helpers that broke it, and
+folding them met three traps of closures (late binding, mutation testing,
+pickling), each with a runnable example here.
 
 The [series start page](/gregoreo/) has a glossary of its terms and suggested reading orders.
 
@@ -128,7 +128,7 @@ Sources (gregoreo repository, audit-fixes worktree at 18482e5, unless said):
   the pickle example's message is cut before " at 0x...", by the script.
 -->
 
-# Gregoreo, part 7: A Closure Reads Its Names When It Runs
+# Gregoreo, part 7: A closure reads its names when it runs
 
 gregoreo's Python is the reference implementation, written to be read
 ([ADR 0022](https://github.com/tczerminski/gregoreo/blob/master/docs/adr/0022-python-prototype-correctness-first-rust-later.md)).
@@ -165,8 +165,7 @@ pickling, come from a closure having no name outside its function.
 
 ## A closure reads its names when it runs
 
-Here is the trap the rest of this post keeps returning to. Make three
-closures in a loop, then call them:
+Make three closures in a loop, then call them:
 
 ```python
 closures = []

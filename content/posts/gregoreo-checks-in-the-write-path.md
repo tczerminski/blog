@@ -1,6 +1,6 @@
 +++
 authors = ["Tomasz Czermiński"]
-title = "Gregoreo, part 2: Checks in the Write Path, and a Benchmark That Argued Back"
+title = "Gregoreo, part 2: Benchmarking checks in the write path against a poller"
 date = "2026-12-10"
 description = "Part 2 of gregoreo: alert checks in the write path, at-least-once delivery as a domain event, and benchmarks against polling and VictoriaMetrics + vmalert."
 tags = [
@@ -17,37 +17,14 @@ aliases = []
 draft = false
 +++
 
-Part 2 puts alerting checks into the write path, so each sample is judged
-the moment it is durable, and measures that against a rule engine that
-polls. Polling every 60 s never fired for 91% of the anomalies shorter than
-a minute; checks in the write path missed none of 120.
+A rule engine polling every 60 s never fired for 91% of the anomalies
+shorter than a minute. Checks in the write path, which judge each sample
+the moment it is durable, missed none of 120. The terms are explained on
+[the series page](/gregoreo/).
 
-The [series start page](/gregoreo/) has a glossary of its terms and suggested reading orders.
-
-
-> Update, 2026-12-20: several designs in this post have changed since it
-> was published. A quarantine is now written down, as a `CheckQuarantined`
-> fact in the WAL that every later start obeys, so a fixed check no longer
-> comes back on its own after a restart
-> ([part 6](/posts/gregoreo-log-at-the-heart/#derived-files-and-problems-as-facts)).
-> Every decision a sample causes is recorded in that sample's WAL record,
-> so every alert is explained from facts that are never changed
-> ([part 6](/posts/gregoreo-log-at-the-heart/#decisions-are-written-with-their-samples));
-> the check's state machine is now one table in the domain, 13 rows keyed
-> by (before, after, cause) ([part 9](/posts/gregoreo-state-machines/)).
-> The store no longer delivers: its notifier refuses every notification,
-> a separate `deliver` process follows the audit and writes a journal,
-> and until `deliver` can report back, the log records no `Delivered`
-> ([part 9](/posts/gregoreo-state-machines/#deliver-two-machines-and-one-step)).
-> "One file" became one source of truth with derived files allowed
-> ([part 6](/posts/gregoreo-log-at-the-heart/#derived-files-and-problems-as-facts)).
-> And the CPU comparison below should be read as what it is: the CPU of
-> the Python reference, which is written to be read and tested, not to be
-> fast. Since 14 December the project publishes no CPU or timing figures
-> of the Python version against other engines (ADR 0046); a later run
-> came out the other way round, which is the point. Performance is the
-> job of the Rust implementation, checked against the Python one. The
-> post below describes gregoreo as it was on 10 December.
+> Updated 2026-12-20: several designs here have changed since 10 December,
+> and the project no longer publishes the Python version's CPU against
+> other engines. [The changes](#updates-since-10-december) are listed at the end.
 
 <!--
 Numbers: push vs poll from run 20261209T114746Z (commit 6f73c14), except
@@ -55,7 +32,7 @@ Numbers: push vs poll from run 20261209T114746Z (commit 6f73c14), except
 stack from stack-20261209T141008Z (commit 34534bf).
 -->
 
-# Gregoreo, part 2: Checks in the Write Path, and a Benchmark That Argued Back
+# Gregoreo, part 2: Benchmarking checks in the write path against a poller
 
 [Part 1](/posts/write-ahead-log-from-scratch/) built the write-ahead log that
 everything in gregoreo is derived from, and ended with a promise: the first
@@ -515,6 +492,34 @@ latest charts.
   protobuf and snappy; gregoreo has no dependencies so far.
 
 Code is on [GitHub](https://github.com/tczerminski/gregoreo).
+
+---
+
+## Updates since 10 December
+
+The post above describes gregoreo as it was on 10 December. Since then:
+
+- A quarantine is written down, as a `CheckQuarantined` fact in the WAL
+  that every later start obeys, so a fixed check no longer comes back on
+  its own after a restart
+  ([part 6](/posts/gregoreo-log-at-the-heart/#derived-files-and-problems-as-facts)).
+- Every decision a sample causes is recorded in that sample's WAL record,
+  so every alert is explained from facts that are never changed
+  ([part 6](/posts/gregoreo-log-at-the-heart/#decisions-are-written-with-their-samples)).
+- The check's state machine is one table in the domain, 13 rows keyed by
+  (before, after, cause) ([part 9](/posts/gregoreo-state-machines/)).
+- The store no longer delivers: its notifier refuses every notification,
+  a separate `deliver` process follows the audit and writes a journal,
+  and until `deliver` can report back, the log records no `Delivered`
+  ([part 9](/posts/gregoreo-state-machines/#deliver-two-machines-and-one-step)).
+- "One file" became one source of truth with derived files allowed
+  ([part 6](/posts/gregoreo-log-at-the-heart/#derived-files-and-problems-as-facts)).
+- The CPU comparison above measures the Python reference, which makes no
+  attempt at speed. Since 14 December the
+  project publishes no CPU or timing figures of the Python version against
+  other engines (ADR 0046); a later run came out the other way round,
+  which is the point. Performance is the job of the Rust implementation,
+  checked against the Python one.
 
 <!--
 Sources, checked 2026-12-20 against the gregoreo repository:

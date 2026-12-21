@@ -1,6 +1,6 @@
 +++
 authors = ["Tomasz Czermiński"]
-title = "Gregoreo, part 1: A Write-Ahead Log for a Database That Watches"
+title = "Gregoreo, part 1: A write-ahead log for a database that watches"
 date = "2026-12-07"
 description = "gregoreo is a time series database in Python where alerting checks are materialized views evaluated in the write path. Everything in it is derived from one write-ahead log. This post is about building that log: the record format, telling a torn write from corruption, series definitions, and turning the log into something checks can be rebuilt from."
 tags = [
@@ -16,16 +16,15 @@ aliases = []
 draft = false
 +++
 
-Part 1 builds the write-ahead log that everything in gregoreo is rebuilt
-from, and the recovery rule that tells a torn write from corruption: if
-anything valid follows an invalid record, it wasn't a torn write. That rule
-replaced a heuristic that treated the last 64 KiB of the file as a possible
-torn tail, where about 1,600 acknowledged sample records could have been
-silently truncated.
+A recovery rule for a write-ahead log: if anything valid follows an invalid
+record, it wasn't a torn write. The heuristic it replaced treated the last
+64 KiB of the file as a possible torn tail, about 1,600 acknowledged sample
+records that corruption could have silently truncated.
 
-The [series start page](/gregoreo/) has a glossary of its terms and suggested reading orders.
+This is the first of ten posts on gregoreo; [the series page](/gregoreo/)
+has a glossary and suggested reading orders.
 
-# Gregoreo, part 1: A Write-Ahead Log for a Database That Watches
+# Gregoreo, part 1: A write-ahead log for a database that watches
 
 ## The problem
 
@@ -59,7 +58,6 @@ None of the individual pieces are new: stream processing, streaming
 aggregation in vmagent and Kapacitor all exist. What I want to find out is how
 far the combination goes, and to measure it honestly: time to detection,
 CPU cost, behaviour under a traffic spike, and the places where it breaks.
-It's a showcase, not a product.
 
 ## Why the WAL comes first
 
@@ -96,7 +94,7 @@ CHECKSUM (u32) | LEN (u32) | LSN (u64) | TYPE (u8) | PAYLOAD (LEN bytes)
 _HEADER = struct.Struct("<IIQB")  # 17 bytes, little-endian, no padding
 ```
 
-**The LSN is the byte offset.** A log sequence number could be a counter,
+The LSN is the byte offset. A log sequence number could be a counter,
 but making it the offset at which the record starts does two jobs at once.
 It's the stable address from requirement 4: "this decision was based on
 the samples at LSN 4096 and 4121" points at exact bytes in the file. And it's
@@ -108,7 +106,7 @@ right offset. (It's not a cure-all. Stale records that happen to line up
 exactly with current record boundaries still pass, which is one more reason
 never to write before recovery has decided where the log really ends.)
 
-**The checksum is seeded with the LSN and the type.** The CRC covers the
+The checksum is seeded with the LSN and the type. The CRC covers the
 payload, but it starts from a CRC of `(LSN, TYPE)`:
 
 ```python
@@ -121,7 +119,7 @@ byte got flipped, fails the check. The length isn't covered directly, but a
 wrong length means reading a different number of bytes as the payload, and
 that almost never produces a matching CRC.
 
-**`pwritev` + `F_FULLFSYNC` on every append.** Header and payload go out in
+`pwritev` + `F_FULLFSYNC` on every append. Header and payload go out in
 one vectored write at an explicit offset, and then the file is flushed:
 
 ```python
@@ -222,7 +220,7 @@ easy to write. On an invalid record that *wasn't* in the tail it did
 header, found it invalid again, and so on, forever. Recovery on a corrupted
 file didn't fail; it hung. "Skip this record" isn't an option in a log where
 you only know where the next record starts if the current one is valid, so
-the only honest outcomes are *truncate* or *raise*.
+the only outcomes are *truncate* or *raise*.
 
 The other bug came from keeping the write position in a global initialised
 to zero: calling `append` before recovery wrote the new record at offset 0,
@@ -257,13 +255,13 @@ SERIES_ID (u64) | LABELS_COUNT (u8) | N × (NAME_LEN (u8) | NAME | VALUE_LEN (u8
 
 That one record type forced more decisions than everything else so far.
 
-**The definition has to carry the series ID.** My first draft of the format
+The definition has to carry the series ID. My first draft of the format
 had only the labels. That looks complete until recovery has to connect a
 sample saying "series 7" with a definition that doesn't say which series it
 defines. Assigning IDs implicitly from the order of definitions would work,
 until the day definitions get compacted or written out of order.
 
-**The label set has to be canonical.** `{"host": "a", "__name__": "cpu"}`
+The label set has to be canonical. `{"host": "a", "__name__": "cpu"}`
 and `{"__name__": "cpu", "host": "a"}` are the same series. Labels are
 sorted by name before they're used as a key or written anywhere, so the same
 series always produces the same bytes and the same lookup key. In Python that
@@ -271,11 +269,11 @@ also means the key is a tuple of pairs, not a list: my first attempt at
 `dict[list[tuple[str, str]], int]` failed the moment I used it, because lists
 aren't hashable.
 
-**A definition must come before the first sample.** Recovery enforces it: a
+A definition must come before the first sample. Recovery enforces it: a
 sample for an unknown series ID is an error. On the
 writing side it falls out of the next decision.
 
-**There is one public write operation.** Callers shouldn't think about
+There is one public write operation. Callers shouldn't think about
 definitions at all. `append(labels, timestamp, value)` looks the series up
 by its labels and, if it's new, writes a definition first and the sample
 second. Three samples across two series end up in the log as:
@@ -284,7 +282,7 @@ second. Three samples across two series end up in the log as:
 DEFINITION  SAMPLE  SAMPLE  DEFINITION  SAMPLE
 ```
 
-**Samples arrive in order, per series.** A sample whose timestamp isn't
+Samples arrive in order, per series. A sample whose timestamp isn't
 after the last one in its series is rejected before it reaches the log.
 That's a storage rule in most TSDBs, but here it has a sharper reason:
 checks measure time *from sample timestamps*, never from the wall clock. A
@@ -292,7 +290,7 @@ debounce of "five minutes" means five minutes of data, so replaying the log
 reproduces exactly the same pending and firing states. An out-of-order sample
 would move a check's clock backwards.
 
-**Length prefixes are a format limit, so they're checked before writing.**
+Length prefixes are a format limit, so they're checked before writing.
 With `u8` lengths a label name or value can be at most 255 bytes of UTF-8.
 Encoding happens before anything touches the file, so an oversized label
 fails the append without leaving half a definition in the log.
@@ -392,7 +390,7 @@ def append(self, labels, timestamp, value) -> int:
 
 A few decisions are hiding in those lines.
 
-**Views are updated after the record is durable, not before.** Evaluating a
+Views are updated after the record is durable, not before. Evaluating a
 check before the sync would shave the fsync off detection time, but a crash
 in between would leave a check that already reacted to data the log no
 longer has, and replaying the log would then produce a *different* history
@@ -402,13 +400,13 @@ point is that check state can always be rebuilt, "rebuilt" has to mean
 sync part of the time to detection, which is exactly why it needs to get
 cheaper (see the open questions).
 
-**`apply` must be deterministic and side-effect free.** If replaying the log
+`apply` must be deterministic and side-effect free. If replaying the log
 rebuilds check state, then `apply` will run many times for the same record:
 on every restart, on every warm-up. Sending a notification from inside it
 would send it again each time. Reacting to a state change is a separate step
 that happens *after* `apply`, and only on the live path.
 
-**Restart, a new check, and recovery are the same code.** On startup the
+Restart, a new check, and recovery are the same code. On startup the
 store recovers the log and feeds every entry to the registry and to all
 projections. A check added while the database is running is warmed up from
 history through the read-only `read`, then joins the live path:
@@ -422,7 +420,7 @@ def subscribe(self, projection: Projection) -> None:
 
 There's no "load check state from somewhere" code path at all.
 
-**Recovery is no longer something you call.** It runs in the store's
+Recovery is no longer something you call. It runs in the store's
 constructor, so a store that hasn't been recovered can't exist, and the
 "`append` before recovery" bug from earlier can no longer happen.
 

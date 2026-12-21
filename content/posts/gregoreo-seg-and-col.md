@@ -1,6 +1,6 @@
 +++
 authors = ["Tomasz Czermiński"]
-title = "Gregoreo, part 10: Two Layouts for One Log, and Why Reads Live in Another Process"
+title = "Gregoreo, part 10: Why one log has two layouts and a separate reader process"
 date = "2027-02-08T09:00:00+01:00"
 description = "Part 10 of gregoreo: why one segment of the log has two layouts, a .seg in arrival order and a .col by series, what each one is bad at, and why the reads live in another process that shares only the files."
 tags = [
@@ -17,12 +17,10 @@ aliases = []
 draft = false
 +++
 
-Part 10 explains why one segment of the log has two layouts, a `.seg` in
-arrival order for the writer and a `.col` by series for readers, and why
-the reads live in a separate `query` process that shares only the files. A
-closed segment takes 22 times fewer bytes as a `.col`, and a start that
-checks older segments without reading them read 2,207,089 bytes with 40
-closed 1 MiB segments, where it had read 84,579,758.
+A closed segment of the log takes 22 times fewer bytes as a `.col` than as
+a `.seg`. A start that checks older segments by name and size, without
+reading them, read 2,207,089 bytes with 40 closed 1 MiB segments, where it
+had read 84,579,758.
 
 The [series start page](/gregoreo/) has a glossary of its terms and suggested reading orders.
 
@@ -218,12 +216,10 @@ CSS animation show the last frame. Final frames checked with rsvg-convert.
 cqrs is static.
 -->
 
-# Gregoreo, part 10: Two Layouts for One Log, and Why Reads Live in Another Process
+# Gregoreo, part 10: Why one log has two layouts and a separate reader process
 
-[Part 1](/posts/write-ahead-log-from-scratch/) built gregoreo's write-ahead
-log, and [part 5](/posts/gregoreo-compression/) compressed its closed
-segments from 25 bytes a sample to about one. This part says why there are
-two forms at all, and why a separate process reads them.
+[Part 5](/posts/gregoreo-compression/) compressed the closed segments of
+gregoreo's write-ahead log from 25 bytes a sample to about one.
 
 A segment of the log starts as a `.seg`:
 records in arrival order, every series interleaved, the layout the writer
@@ -297,9 +293,9 @@ All of this is good for writing: appends only, one sync per batch, at
 most one torn record after a crash. Checks never need old samples either:
 they keep a summary of what they've seen and decide on the next sample.
 
-## What the `.seg` is bad at
+## Reading from a `.seg`
 
-Reading. A dashboard asks for a few series over a time range. In a `.seg`
+A dashboard asks for a few series over a time range. In a `.seg`
 those samples are spread through every record, between every other series
 of the tenant, so the reader decodes the whole file to find them, and the
 disk holds 25 bytes a sample for as long as the data is kept. ADR 0040 puts it
@@ -394,7 +390,7 @@ read model: memory only, rebuilt from the files at every start.
 
 Today `query` serves the explain page, its JSON API, charts and a live
 stream. The Prometheus query API, with range queries for Grafana, is the
-main reason for the split, and it is planned, not built.
+main reason for the split, and it isn't built yet.
 
 ![The write side, ingest, takes remote write, decides every check and appends one synced record per batch. The read side, query, reads the same files read-only, pausing 200 ms between polls, into a series cache and a view of the audit; it serves explain pages and charts today, and the Prometheus query API is planned. Between them is the log on disk: older segments as .col columns at about 1 byte a sample, the hot tail of two .seg files at 25. A write is visible to query at the next poll after ingest says OK; nothing bounds that delay today, and alerts do not wait for it](/images/gregoreo-10/cqrs.svg)
 
@@ -441,8 +437,6 @@ check the cache against a fresh read of the same files, `LogSeries`.
 
 ## What the split costs
 
-The split has five costs.
-
 Staleness. A sample is in the log when `ingest` says OK, and in `query`'s
 cache at the next poll that reads it. Nothing on the alerting path waits
 for that: checks decide in `ingest`, before the OK. At best a dashboard is
@@ -472,7 +466,7 @@ segments hold about 5.3 million samples at 25 bytes each, so at 1,000
 scraped series that is about 82 MiB, kept so that a chart is answered
 from memory.
 
-## What it buys
+## The bytes it saves
 
 The numbers that pay for it are bytes: a closed segment of real
 node_exporter data takes 22 times fewer as a `.col` than as a `.seg`

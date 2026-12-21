@@ -164,12 +164,12 @@ If you come from Python and AI-assisted development:
 ## All parts
 
 1. 7 December 2026: [a write-ahead log for a database that watches](/posts/write-ahead-log-from-scratch/)
-2. 10 December 2026: [checks in the write path, and a benchmark that argued back](/posts/gregoreo-checks-in-the-write-path/)
-3. 20 December 2026: [remote write, and what the real senders did](/posts/gregoreo-remote-write/)
+2. 10 December 2026: [benchmarking checks in the write path against a poller](/posts/gregoreo-checks-in-the-write-path/)
+3. 20 December 2026: [what Prometheus and vmagent do with a receiver's status codes](/posts/gregoreo-remote-write/)
 4. 28 December 2026: [tested like SQLite, by agents that don't grade their own work](/posts/gregoreo-tested-like-sqlite/)
-5. 4 January 2027: [from 25 bytes a sample to one, and why timestamps are half of it](/posts/gregoreo-compression/)
-6. 11 January 2027: [the log at the heart, and facts that explain every alert](/posts/gregoreo-log-at-the-heart/)
+5. 4 January 2027: [timestamps are half of a one-byte sample](/posts/gregoreo-compression/)
+6. 11 January 2027: [every alert explained from facts in one log](/posts/gregoreo-log-at-the-heart/)
 7. 18 January 2027: [a closure reads its names when it runs](/posts/gregoreo-inner-types-and-closures/)
 8. 25 January 2027: [a rule a machine checks costs least on the first day](/posts/gregoreo-guardrails/)
-9. 1 February 2027: [every edge a fact, the state machines under the alerts](/posts/gregoreo-state-machines/)
-10. 8 February 2027: [two layouts for one log, and why reads live in another process](/posts/gregoreo-seg-and-col/)
+9. 1 February 2027: [state machines whose every edge is a fact in the log](/posts/gregoreo-state-machines/)
+10. 8 February 2027: [why one log has two layouts and a separate reader process](/posts/gregoreo-seg-and-col/)

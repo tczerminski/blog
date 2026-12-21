@@ -1,8 +1,8 @@
 +++
 authors = ["Tomasz Czermiński"]
-title = "Gregoreo, part 9: Every Edge a Fact, the State Machines Under the Alerts"
+title = "Gregoreo, part 9: State machines whose every edge is a fact in the log"
 date = "2027-02-01T09:00:00+01:00"
-description = "Part 9 of gregoreo: why every lifecycle in gregoreo is an explicit state machine with one transition table, how the check's debounce makes it an extended state machine with bounded variables, and what the table buys: every transition named, so it can be explained, refused when nobody drew it, and tested edge by edge."
+description = "Part 9 of gregoreo: every lifecycle as an explicit state machine with one transition table, the check's debounce as an extended state machine with bounded variables, and tests that hold the table edge by edge."
 tags = [
     "state-machines",
     "alerting",
@@ -17,13 +17,10 @@ aliases = []
 draft = false
 +++
 
-Part 9 shows why every lifecycle in gregoreo is an explicit state machine
-with one transition table: every edge gets a name, so it can be written as
-a fact, refused when nobody drew it, and tested against a model written by
-hand. The check's table has 13 rows, and a test writes them out by hand and
-checks that each of the other 35 combinations is refused.
-
-The [series start page](/gregoreo/) has a glossary of its terms and suggested reading orders.
+The check's transition table has 13 rows. A test writes them out by hand,
+then checks that each of the other 35 combinations of two phases and a
+cause is refused. ([Start here](/gregoreo/) for the rest of the series and
+a glossary.)
 
 <!--
 Publishing condition: keep draft = true until parts 6 to 8 are published.
@@ -131,7 +128,7 @@ Sources (gregoreo repository, audit-fixes worktree, 2026-12-20):
   trailers; roles as in part 4 (ADR 0047).
 -->
 
-# Gregoreo, part 9: Every Edge a Fact, the State Machines Under the Alerts
+# Gregoreo, part 9: State machines whose every edge is a fact in the log
 
 [Part 2](/posts/gregoreo-checks-in-the-write-path/#the-check-became-a-state-machine)
 said that the threshold check "became a state machine" once its `if`s got
@@ -141,23 +138,21 @@ dropped series got rows of its own. That machine turned out to be the
 start of a rule. gregoreo has four lifecycles written as explicit
 machines: the phase of each series a check watches, the `deliver` process,
 the tail of its journal, and the follower that reads files `ingest` is
-still writing. One older lifecycle still breaks the rule; the last section
-says which.
+still writing. One older lifecycle
+[still breaks the rule](#what-isnt-a-machine-and-what-isnt-built).
 
-The rule is short. States are an `Enum`. Every allowed transition is one
-row in one table. A transition the table lacks is refused, never ignored.
-And a lifecycle is never a set of booleans and timestamps.
+The rule: states are an `Enum`, every allowed transition is one row in one
+table, and a transition with no row is refused. A lifecycle is never a set
+of booleans and timestamps.
 
-The table is not what makes a decision replayable. That comes from purity
-and data time: a check reads no clock and does no I/O, so the same log
-gives the same decisions, and [part 6](/posts/gregoreo-log-at-the-heart/)
+Purity and data time make a decision replayable: a check reads no clock
+and does no I/O, so the same log gives the same decisions, and [part 6](/posts/gregoreo-log-at-the-heart/)
 shows how each decision is kept as an immutable fact next to the sample
 that caused it, so an alert can be explained from the log long after. A
 check kept as three flags, just as pure, would replay as exactly. What the
 table adds is that every transition has a name. A named edge can be
 written as a fact and pointed at, it can be refused when nobody drew it,
 and it can be tested edge by edge against a model someone wrote by hand.
-This post is about that.
 
 As in [part 4](/posts/gregoreo-tested-like-sqlite/), the code and the
 tests below were written and reviewed by AI agents under rules I set. The
@@ -359,11 +354,10 @@ at 60 s?" is answered by the fact at LSN 711: a `FIRED` edge whose window
 opened at 40 s and held three samples, caused by the sample at LSN 686.
 The cancelled wait at LSN 479 is there too, with the window it abandoned,
 so "why didn't it fire at 20 s?" has an answer in the log as well.
-Because every edge is a fact, the phase between two facts is constant.
 
 Today a decision cites one cause, its sample. When facts get several
 causes ([part 6](/posts/gregoreo-log-at-the-heart/#facts-name-their-causes)
-describes that direction, not built yet), their signatures are meant to
+describes that direction, not yet built), their signatures are meant to
 sit on the transition rows, where the `Cause` column already sits in the
 check's table.
 
@@ -600,7 +594,7 @@ no table says which moves exist, and no equivalence machine checks the
 code against a model of them. Its rewrite as an explicit machine is scheduled on the unmerged
 `audit-fixes` branch and isn't built yet.
 
-Some lifecycles are planned and not built. ADR 0048 lists alerts with
+Other lifecycles exist only as plans. ADR 0048 lists alerts with
 escalation, silences, quarantine and re-arm. Quarantine today is a
 one-way fact. A check's state on the pages (`live`, `quarantined`,
 `dead`) is a read model derived from facts, not a machine, and there is

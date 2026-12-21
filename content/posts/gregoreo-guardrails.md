@@ -1,6 +1,6 @@
 +++
 authors = ["Tomasz Czermiński"]
-title = "Gregoreo, part 8: A Rule a Machine Checks Costs Least on the First Day"
+title = "Gregoreo, part 8: A rule a machine checks costs least on the first day"
 date = "2027-01-25T09:00:00+01:00"
 description = "Part 8 of gregoreo: the machine checks gregoreo got on day 13 instead of day 1, what each found, what the late start cost beyond the backlog itself, and the checks still not built."
 tags = [
@@ -17,14 +17,11 @@ aliases = []
 draft = false
 +++
 
-Part 8 measures what it cost to add machine checks (strict mypy, an
-architecture test, the closure rule, warnings as errors) on day 13 instead
-of day 1. On 7 December strict mypy found 7 errors in 480 lines; on 19
-December it found 450, and after the late closure folds 712, among them 147
-`union-attr` errors inside closures that existed only because the checks
-came late.
-
-The [series start page](/gregoreo/) has a glossary of its terms and suggested reading orders.
+On 7 December strict mypy found 7 errors in gregoreo's 480 lines. On 19
+December, the day it became a gate, it found 450, and 712 once the closure
+rule had folded 169 helpers: 147 of those were `union-attr` errors inside
+closures. Other parts of the series, and its glossary, are listed on
+[the start page](/gregoreo/).
 
 <!--
 Publishing condition: keep draft = true until the audit-fixes branch is
@@ -116,7 +113,7 @@ Numbers and their sources:
 - Models: commits Co-Authored-By Claude Opus 5.5; reviews on Fable 5.2.
 -->
 
-# Gregoreo, part 8: A Rule a Machine Checks Costs Least on the First Day
+# Gregoreo, part 8: A rule a machine checks costs least on the first day
 
 gregoreo's first commit is from 7 December. Twelve days later its Python
 package had 30,414 lines and its tests and benchmarks another 93,500. AI

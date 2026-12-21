@@ -1,6 +1,6 @@
 +++
 authors = ["Tomasz Czermiński"]
-title = "Gregoreo, part 3: Remote Write, and What the Real Senders Did"
+title = "Gregoreo, part 3: What Prometheus and vmagent do with a receiver's status codes"
 date = "2026-12-20T14:00:00+01:00"
 description = "Part 3 of gregoreo: what a Prometheus or vmagent sender does with a receiver's status codes, lost answers, retries and HA pairs, learned by writing a remote write receiver with no runtime dependencies and pointing real senders at it."
 tags = [
@@ -16,15 +16,6 @@ series = ["gregoreo"]
 aliases = []
 draft = false
 +++
-
-Part 3 writes a Prometheus remote write receiver with no runtime
-dependencies and points a real Prometheus 3.17 and vmagent 1.158 at it, to
-see what the senders do with status codes, lost answers and retries. One
-finding shapes the design: a receiver that keeps both copies from an HA
-pair halves a count debounce, so an alert meant to wait 30 s fires after
-15 s, and gregoreo accepts one leader per cluster instead.
-
-The [series start page](/gregoreo/) has a glossary of its terms and suggested reading orders.
 
 <!--
 Sources (gregoreo repo, as of origin/master 43cfd79):
@@ -85,7 +76,7 @@ Sources (gregoreo repo, as of origin/master 43cfd79):
   illustrative, the behaviour follows the code above.
 -->
 
-# Gregoreo, part 3: Remote Write, and What the Real Senders Did
+# Gregoreo, part 3: What Prometheus and vmagent do with a receiver's status codes
 
 If you run Prometheus or vmagent, the receiver at the other end of
 `remote_write` decides more about your data than its error messages
@@ -103,10 +94,10 @@ suggest. I wrote a receiver from scratch and pointed a real Prometheus
 * An HA pair writing to a receiver that keeps both copies halves a count
   debounce: an alert meant to wait 30 s fires after 15 s.
 
-The receiver is gregoreo, the alerting database from
+The receiver is [gregoreo](/gregoreo/), the alerting database from
 [part 2](/posts/gregoreo-checks-in-the-write-path/), which ended on a
-choice between remote write and no runtime dependencies. It got both.
-This post is how, and what each finding above changed.
+choice between remote write and no runtime dependencies. It got both, and
+each finding above changed something in it.
 
 ## Both formats are small enough to read by hand
 

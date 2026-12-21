@@ -1,6 +1,6 @@
 +++
 authors = ["Tomasz Czermiński"]
-title = "Gregoreo, part 5: From 25 Bytes a Sample to One, and Why Timestamps Are Half of It"
+title = "Gregoreo, part 5: Timestamps are half of a one-byte sample"
 date = "2027-01-04T09:00:00+01:00"
 description = "Part 5 of gregoreo: closed WAL segments compacted into a lossless columnar .col file (25.11 to 1.135 bytes a sample), a committed corpus to compare it with VictoriaMetrics on the same samples, and the measurement that says the gap is timestamps, not value precision."
 tags = [
@@ -17,14 +17,13 @@ aliases = []
 draft = false
 +++
 
-Part 5 compacts closed segments of the log into a lossless columnar `.col`,
-from 25.11 bytes a sample to 1.135 on real node_exporter data, and compares
-it with VictoriaMetrics on the same committed samples. gregoreo takes 2.1 to
-2.3 times VictoriaMetrics' bytes, and the gap is timestamps: they alone take
-0.535 bytes a sample at 15 s, more than VictoriaMetrics' whole storage at
-0.459.
+On the same committed node_exporter samples, gregoreo's compacted
+segments take 2.1 to 2.3 times VictoriaMetrics' bytes. Timestamps alone
+cost 0.535 bytes a sample at 15 s, more than VictoriaMetrics' whole
+storage at 0.459.
 
-The [series start page](/gregoreo/) has a glossary of its terms and suggested reading orders.
+Terms such as segment and `.col` are in the glossary on
+[the series page](/gregoreo/).
 
 <!--
 Where every number comes from (gregoreo repo, master; all ADRs also checked
@@ -127,16 +126,13 @@ bench/corpus/node-15s.jsonl.zst:
 compaction.svg is a schematic of the order in compactor.py / compacted.py.
 -->
 
-# Gregoreo, part 5: From 25 Bytes a Sample to One, and Why Timestamps Are Half of It
+# Gregoreo, part 5: Timestamps are half of a one-byte sample
 
-[Part 1](/posts/write-ahead-log-from-scratch/) built the write-ahead log,
-[part 2](/posts/gregoreo-checks-in-the-write-path/) put checks in its write
-path, and [part 3](/posts/gregoreo-remote-write/) took samples in over
-Prometheus remote write. None of them compressed anything: every sample in
-the log took a fixed-size entry.
+Until this part, nothing in gregoreo was compressed: every sample in
+[the write-ahead log](/posts/write-ahead-log-from-scratch/) took a
+fixed-size entry.
 
-This part is about what a closed segment of that log becomes. A closed
-segment went from 25.11 bytes a sample to 1.135 without losing a bit, and
+A closed segment went from 25.11 bytes a sample to 1.135 without losing a bit, and
 to 1.05 at the usual 15 s scrape interval. Then I compared it with
 VictoriaMetrics on the same samples, and VictoriaMetrics stored less than
 half of gregoreo's bytes. I expected the difference to be value precision,
@@ -151,10 +147,9 @@ deletes the oldest. Inside a segment, a sample is an entry in a WAL record:
 series id, timestamp, value, about 25 bytes, with every series interleaved
 in the order the samples arrived.
 
-That layout suits writing (one record per batch, part 2's group commit).
-Why it suits reading badly is
-[part 10](/posts/gregoreo-seg-and-col/)'s subject. This part is about the
-bytes: cold storage, the next project, will keep closed segments in object
+That layout suits writing (one record per batch, part 2's group commit);
+[part 10](/posts/gregoreo-seg-and-col/) says why it suits reading badly.
+Cold storage, the next project, will keep closed segments in object
 storage for years, so their format is paid for, per byte, that long.
 
 Columnar time-series stores get far below 25 bytes by keeping each series'
@@ -206,7 +201,7 @@ regular steps are `00`, and the sample that came 4 ms late is `08`, still
 one byte. Real scrapes are rarely that regular, though: in the first 4,096
 samples of this series, 3,138 of the 4,094 deltas of deltas aren't zero.
 Each is still about a byte, so before zstd the timestamps cost about a byte
-a sample. That number comes back at the end.
+a sample.
 
 ## Values: one exponent per block
 
@@ -274,7 +269,7 @@ bytes a sample. The rest is the segment's head and the snapshot of state
 each segment begins with (10.7 KB together), and the index and other
 streams (8 to 18 KB). With 1 MiB segments the ratio is 10.7, because a
 block of 64 samples pays for its frame and its first, undeltaed timestamp
-and value over very few samples. That effect comes back below.
+and value over very few samples.
 
 The codec has a known weak spot: a full-precision random float, with no
 short decimal, costs over 9 bytes before zstd, more than its 8 raw bytes. A

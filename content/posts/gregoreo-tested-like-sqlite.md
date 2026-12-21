@@ -1,6 +1,6 @@
 +++
 authors = ["Tomasz Czermiński"]
-title = "Gregoreo, part 4: Tested Like SQLite, by Agents That Don't Grade Their Own Work"
+title = "Gregoreo, part 4: Tested like SQLite, by agents that don't grade their own work"
 date = "2026-12-28T09:00:00+01:00"
 description = "Part 4 of gregoreo: SQLite-style testing (full branch coverage, a power cut at every system call, fuzzed decoders) with AI agents doing the work, and why the agent that writes the tests must never be the one that writes the code."
 tags = [
@@ -17,13 +17,10 @@ aliases = []
 draft = false
 +++
 
-Part 4 applies SQLite's way of testing (full branch coverage, a power cut
-at each of 282 system calls, fuzzed decoders) to code written by AI agents,
-with the tests and the code written by two separate agents. Where one agent
-wrote both, reviews found 29 to 45% of their mutants alive; with a separate
-test author and a mutation pass before review, 0 to 6.5%.
-
-The [series start page](/gregoreo/) has a glossary of its terms and suggested reading orders.
+Where one AI agent wrote both the tests and the code of
+[gregoreo](/gregoreo/), reviews found 29 to 45% of their mutants alive.
+With the tests written by a separate agent and a mutation pass before
+review, 0 to 6.5%.
 
 <!--
 Publishing condition: keep draft = true until the audit-fixes branch is
@@ -102,11 +99,10 @@ Numbers and their sources (gregoreo repository unless said):
   audit-fixes ledger.
 -->
 
-# Gregoreo, part 4: Tested Like SQLite, by Agents That Don't Grade Their Own Work
+# Gregoreo, part 4: Tested like SQLite, by agents that don't grade their own work
 
-[Part 1](/posts/write-ahead-log-from-scratch/) built a write-ahead log, and
-[part 2](/posts/gregoreo-checks-in-the-write-path/) put alerting checks
-into its write path. Everything in gregoreo rests on one promise: an
+Everything in gregoreo rests on one promise, made by the
+[write-ahead log of part 1](/posts/write-ahead-log-from-scratch/): an
 acknowledged sample is never lost, and a decision made from it can be
 replayed and explained.
 

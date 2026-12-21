@@ -345,8 +345,9 @@ why "why did it fire last Tuesday?" or "last year?" has an answer.
 Reading on its own costs bytes per entry. In the four-sample run the
 audit is 825 bytes and the WAL segment 797: every audit entry repeats its
 series' labels, about 115 bytes an edge for labels of 42 bytes, where a
-sample in the WAL is 25. The audit stays small because it grows with
-edges, and the WAL with samples. A series scraped every 15
+sample in the WAL is 25. In a run this short the audit is the larger
+file. What keeps it small is its rate: it grows with edges, and the WAL
+with samples. A series scraped every 15
 seconds writes 5,760 samples a day; one that fires and resolves once that
 day writes five decisions.
 

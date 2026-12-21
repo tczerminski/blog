@@ -106,8 +106,9 @@ The obvious route is the libraries: `protobuf`, and `python-snappy` or
 wheels to build or ship, and `protobuf` reads every field of every message
 to hand gregoreo seven of them.
 
-What remote write 1.0 needs is small. Snappy's block format has three
-element types: a literal and two kinds of copy. gregoreo reads four of the
+What remote write 1.0 needs is small. Snappy's block format has four
+element types: a literal and three kinds of copy, with an offset of 1, 2
+or 4 bytes. The decoder reads all four. gregoreo reads four of the
 protocol's protobuf messages (`WriteRequest`, `TimeSeries`, `Label`,
 `Sample`), using three wire types. Both decoders together are a few
 hundred lines.

@@ -388,6 +388,8 @@ them. Tests that read their expected values off the code are worth little
 however many there are. On these two branches, where one agent wrote both
 the tests and the code, reviews found 29 to 45% of their mutants alive. With
 a separate test author and no pass, they found 24 to 30%. With the mutation pass
-added before the review, reviews found 0 to 6.5% in the code under test;
+added before the review, reviews found 0 to 6.5% in the code under test
+(the 0% is 25 mutants in one function and one annotation, so one data
+point);
 the test author's own scanners, which it writes and tests itself, were the
 exception at 2 of 10.

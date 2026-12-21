@@ -131,7 +131,7 @@ has a statement, it is described and not linked.
   after each tick (live_shard.py run: self._halt.wait(interval) after each
   tick; a tick's length is not bounded), LogFollower follows the active
   segment and catalog, reads .seg whole and .col by its block index;
-  SeriesCache holds the hot tail (16 bytes a sample, about 63 MiB for two
+  SeriesCache holds the hot tail (16 bytes a sample, about 82 MiB for two
   64 MiB segments at 1000 scraped series), older segments in an LRU
   (--cache-bytes, 256 MiB default; it keeps "a .col's block index and the
   blocks a window reached"); "Eviction never changes an answer"; LogSeries,
@@ -471,8 +471,10 @@ to 15 a roll in
 [part 4's measurement](/posts/gregoreo-compression/#a-col-is-a-record-file-and-syncs-scale-with-bytes).
 
 Memory on the read side. The series cache's hot tail costs 16 bytes a
-sample, about 63 MiB for two 64 MiB segments at 1,000 scraped series, so
-that a chart is answered from memory.
+sample, plus about 344 bytes per series per segment. Two full 64 MiB
+segments hold about 5.3 million samples at 25 bytes each, so at 1,000
+scraped series that is about 82 MiB, kept so that a chart is answered
+from memory.
 
 ## What it buys
 

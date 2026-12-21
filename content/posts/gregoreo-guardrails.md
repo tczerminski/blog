@@ -186,9 +186,7 @@ helpers made new errors. At the commit where the folds were done and no
 typing fix yet, strict mypy found 712 errors where master had 450 that
 morning. `union-attr` errors went from 26 to 173, and 147 of the 173 sit in
 a function nested in another; none of the 26 did. mypy's narrowing of an
-`x | None` doesn't always reach a closure
-([part 7](/posts/gregoreo-inner-types-and-closures/#the-type-checker-and-closures)
-shows the edge, and ADR 0068 records it).
+`x | None` doesn't always reach a closure (ADR 0068 records the edge).
 
 The second case is asserts. The ban on `assert` in the package came from
 the same branch. Master held 65. The commit that typed the `facts` package
@@ -215,7 +213,7 @@ reviewer reads a diff. Agents write thousands of lines a day that no later
 diff touches, and a prose rule never reaches those lines. When a test first
 scanned the whole package for it a day later, it found 169 helpers to fold,
 most of them written before the rule existed.
-[Part 7](/posts/gregoreo-inner-types-and-closures/#a-function-used-once-lives-where-it-is-used)
+[Part 7](/posts/gregoreo-inner-types-and-closures/)
 has the rule's exact form and its exemptions.
 
 The second is that an agent reports a task as done when the checks it ran
@@ -321,7 +319,7 @@ The closure rule's test,
 [`tests/test_code_style.py`](https://github.com/tczerminski/gregoreo/blob/master/tests/test_code_style.py),
 depends on this gate. To say that a private helper has one caller it must
 know which function each call refers to, and it takes that from mypy
-([part 7](/posts/gregoreo-inner-types-and-closures/#a-function-used-once-lives-where-it-is-used)
+([part 7](/posts/gregoreo-inner-types-and-closures/)
 shows how).
 
 ## Planned, not built
@@ -333,9 +331,7 @@ report 96 findings in the package and 1,305 in the tests and benchmarks.
 
 One more family has a task of its own: `SLF`, access to private members. A
 test that reads `store._log` breaks when the store changes how it holds its
-log, and it can keep passing after a refactoring while testing nothing
-([part 7](/posts/gregoreo-inner-types-and-closures/#a-closure-cant-be-called-from-a-test)
-has a case). The count has moved: 1,095 accesses in the tests and
+log, and it can keep passing after a refactoring while testing nothing. The count has moved: 1,095 accesses in the tests and
 benchmarks on 19 December; 942 when the task was planned, after the closure
 branch rewrote tests whose private seams its folds had removed; and 926 on
 master after the merge. The plan fixes all of them, with no allow-list.

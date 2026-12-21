@@ -380,7 +380,7 @@ machine checks caught that reviews had let through, among it 169
 single-use helpers and three casts that two reviews read past, is the
 subject of
 [part 8](/posts/gregoreo-guardrails/), and the closure rule is explained in
-[part 7](/posts/gregoreo-inner-types-and-closures/#a-function-used-once-lives-where-it-is-used).
+[part 7](/posts/gregoreo-inner-types-and-closures/).
 Real Prometheus and vmagent in containers
 (the senders from [part 3](/posts/gregoreo-remote-write/)), the `kill -9`
 runs and LazyFS run as slower suites of their own. A change with no

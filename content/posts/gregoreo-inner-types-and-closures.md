@@ -2,7 +2,7 @@
 authors = ["Tomasz Czermiński"]
 title = "Gregoreo, part 7: A Closure Reads Its Names When It Runs"
 date = "2027-01-18T09:00:00+01:00"
-description = "Part 7 of gregoreo: why its Python nests a class's state inside the class and folds every single-use helper into its caller, what a test that enforces it found, and the traps of closures (late binding, nonlocal, shadowing, tests, mutation testing, mypy, pickling, cost), each with a runnable example."
+description = "Part 7 of gregoreo: why its Python nests a class's state inside the class and folds every single-use helper into its caller as a closure, and three closure traps that hold in any Python codebase (late binding, mutation testing, pickling), each with a runnable example."
 tags = [
     "python",
     "closures",

@@ -189,7 +189,7 @@ did pay for this twice. The file follower once kept "a doubt" and "a
 problem" as two optional values; the code's own comment says the copies
 drifted and one follower could hold both at once. And an alert could once
 be stored as `pending`, although an alert is never pending;
-[part 7](/posts/gregoreo-inner-types-and-closures/#a-classs-state-lives-in-the-class)
+[part 7](/posts/gregoreo-inner-types-and-closures/)
 tells how `Alert.State` was split out to make that unrepresentable.
 
 The second cost of flags is quieter. Nothing in them names an edge. "Why
@@ -420,7 +420,7 @@ The `deliver` process follows the
 and appends each notification to a journal file. It has two lifecycles,
 and each one's states, events and table sit inside the class whose state
 they are, for the reasons
-[part 7](/posts/gregoreo-inner-types-and-closures/#a-classs-state-lives-in-the-class)
+[part 7](/posts/gregoreo-inner-types-and-closures/)
 gives. The deliverer is `RESUMING`, `FOLLOWING`, `STOPPED` or `FAILED`,
 and its table has six rows:
 

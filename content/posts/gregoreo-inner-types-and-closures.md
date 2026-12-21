@@ -133,159 +133,35 @@ Sources (gregoreo repository, audit-fixes worktree at 18482e5, unless said):
 gregoreo's Python is the reference implementation, written to be read
 ([ADR 0022](https://github.com/tczerminski/gregoreo/blob/master/docs/adr/0022-python-prototype-correctness-first-rust-later.md)).
 Two style rules follow from that. A type that is one class's state lives
-inside that class, and a function used by one function only lives inside
-that function, as a closure. On 18 December the rules were written down. A
-day later a test scanned the package and found 169 helpers that broke the
-second one. AI agents folded every one of them on the same branch: Claude
-Opus 5.5 wrote the code, and most reviews ran on Claude Fable 5.2
-([part 4](/posts/gregoreo-tested-like-sqlite/#who-does-the-work) has who
-does what).
+inside that class: an alert's state is `Alert.State`, an enum nested in
+`Alert`, and the deliverer's states, events and transition table sit
+inside `Deliverer`. A function used by one function only lives inside that
+function, as a closure. The closure takes as parameters only what varies
+per call, since a parameter that repeats the outer scope is a second name
+for one value, and it uses `nonlocal` only where the outer function truly
+accumulates.
+[ADR 0066](https://github.com/tczerminski/gregoreo/blob/master/docs/adr/0066-names-in-the-code-are-the-glossarys-terms.md)
+has the exact form of both rules, their exemptions and the review
+checklist.
+
+Reviewers hold the first rule, because whether a type is one class's state
+is a judgment. A test holds the second. The rules were written down on 18
+December, and a day later the test scanned the package and found 169
+helpers that broke the closure rule. The test takes every reference from
+mypy, so a helper can't hide behind a same-named method of another class,
+and it exempts by rule, never by name: decorated functions, overrides, a
+method a test class overrides, and anything called from two functions or
+from another module. AI agents folded every one of the 169 on the same
+branch: Claude Opus 5.5 wrote the code, and most reviews ran on Claude
+Fable 5.2 ([part 4](/posts/gregoreo-tested-like-sqlite/#who-does-the-work)
+has who does what). Why the closure rule needed a test at all is
+[part 8](/posts/gregoreo-guardrails/)'s subject.
 
 What I took from that refactoring is one fact about Python: a closure reads
 the names it uses when it runs, not when it is defined. That is why a
 folded helper needs no parameters and reads well. It is also behind the
-subtlest traps the refactoring met. The others (tests, mutation testing,
-pickling, cost) come from a closure having no name outside its function.
-
-## A class's state lives in the class
-
-An alert in gregoreo is `ok` or `firing`, never pending. Its state is an
-enum nested in the class it describes:
-
-```python
-@dataclass(frozen=True, slots=True)
-class Alert:
-    class State(Enum):
-        """Where an alert stands: ok or firing, nothing else."""
-
-        OK = "ok"
-        FIRING = "firing"
-
-    group: Labels
-    state: Alert.State
-    series_id: SeriesId
-    labels: Labels
-```
-
-The name says whose state it is. It used to be one three-valued enum shared
-by alerts and series, so an alert in `pending` could be stored although it
-never happens.
-
-The deliverer's lifecycle is a state machine, and its states, events and
-transition table sit in the class too, so a reader finds the lifecycle
-where the object is:
-
-```python
-class Deliverer:
-    class State(Enum):
-        RESUMING = "resuming"
-        FOLLOWING = "following"
-        STOPPED = "stopped"
-        FAILED = "failed"
-
-    class Event(Enum):
-        POLLED = "polled"
-        STOP_ASKED = "stop_asked"
-        FAILED = "failed"
-
-    TRANSITIONS = MappingProxyType(
-        {
-            (State.RESUMING, Event.POLLED): State.FOLLOWING,
-            ...
-        }
-    )
-```
-
-`Journal.Tail` (empty, complete, torn, unsynced) follows the same shape.
-What these machines do, edge by edge, is
-[part 9](/posts/gregoreo-state-machines/)'s subject; this part is about
-where their types live.
-`Check.State` is not a class at all, only a nested alias,
-`type State = Literal["live", "quarantined", "dead"]`, and it replaced a
-class called `Section` that sat beside the view and described the check's
-state from outside.
-
-Look at `TRANSITIONS` again. It writes `State.RESUMING`, but every method of
-`Deliverer` writes `Deliverer.State.RESUMING`. A class body is a scope of
-its own, and functions defined in it skip that scope:
-
-```python
-from enum import Enum
-
-class Deliverer:
-    class State(Enum):
-        RESUMING = "resuming"
-        FOLLOWING = "following"
-
-    # The class body is a scope of its own: State is visible here...
-    FIRST = State.RESUMING
-
-    def state(self):
-        # ...but not inside a method, which skips the class scope.
-        try:
-            return State.RESUMING
-        except NameError as error:
-            return f"NameError: {error}"
-
-print(Deliverer.FIRST)
-print(Deliverer().state())
-
-try:
-    class Journal:
-        class Tail(Enum):
-            EMPTY = "empty"
-            TORN = "torn"
-        NAMES = [t.value for t in Tail]  # the first iterable is read in the class scope
-        print(NAMES)
-        PAIRS = [(t, Tail.EMPTY) for t in Tail]  # the body is not
-except NameError as error:
-    print(f"NameError: {error}")
-```
-
-```text
-State.RESUMING
-NameError: name 'State' is not defined
-['empty', 'torn']
-NameError: name 'Tail' is not defined
-```
-
-A dict literal in the class body works, as `TRANSITIONS` does. A comprehension that names the
-nested class in its body does not, even on Python 3.14, where comprehensions
-are inlined.
-
-## A function used once lives where it is used
-
-The closure rule has an exact form, and a test holds it. A private function
-(`_x`) at module or class level whose every reference sits in one and the
-same function F, none at module or class level and none in a decorator or a
-default, must be folded into F. A private function with no reference is
-dead code. Exemptions are defined by rule, never by name: decorated
-functions, overrides, a method a test class overrides (a seam a test hooks
-into), and anything called from two functions or from another module. A
-function shared by several stays at module level, and so does a domain
-function an outer layer calls across a layer boundary, such as `owed`.
-
-Matching names was not enough. `DecisionLedger._opened` had one caller and
-escaped because `TenantLog` also has an `_opened`. The guard now takes its
-references from mypy (`mypy --export-ref-info` gives the fully qualified
-target of every name), and an override counts only along the class's own
-inheritance tree. Following inheritance exposed twelve more helpers. A second checker,
-written apart, resolves names its own way, and a test holds both to the
-same answer on the package.
-
-When every helper was folded, the exemptions were counted and pinned: 133
-private functions called from two functions, 14 referenced at module or
-class level, 9 methods a test class overrides, 5 decorated, 3 called from
-another module and 2 in a default or decorator. A count that moves later
-means a rule now reaches more or less than it did.
-
-The audit that sized the work counted 172 helpers in 43 files (the test,
-with its exemptions, made it 169, and later rounds found more that a
-same-named method had hidden). Forty-four of them were chains, a helper whose only
-caller was another single-use helper, up to four deep (`TenantLog.recover`).
-A chain is not folded as closures nested four levels down. It folds into
-the outermost caller as sibling closures at one level, ordered as the
-phases the function reads in.
+subtlest traps the refactoring met. Two others, in mutation testing and in
+pickling, come from a closure having no name outside its function.
 
 ## A closure reads its names when it runs
 
@@ -372,158 +248,6 @@ the shard exists:
 The lambda names `live` one line before `live` is assigned. That is legal,
 because nothing reads the name until a page renders.
 
-## A parameter that repeats the outer scope
-
-The first wave of folds dropped every parameter whose value the caller
-already held: `self`, the caller's own arguments, locals computed before
-the call. A parameter that repeats the outer scope is a second name for
-one value, and the two can disagree. The examples above are the
-exceptions, each with its comment.
-
-Reading the outer scope has its own trap, which is shadowing. A closure's
-name, or a local inside it, hides any outer name it repeats, and the fold
-met that too. `__main__` had a private module function `_ready`, called
-from local bind callbacks named `ready`. When `_ready` became public as
-`ready`, so a crash-test driver could import it, each callback's call
-found the callback itself:
-
-```python
-def ready(server, on_signal):  # was the private _ready
-    print(f"ready: {server}")
-
-def main():
-    bound = False
-
-    def ready(server):  # the bind callback, named ready before the rename
-        nonlocal bound
-        bound = True
-        ready(server, None)  # was _ready(...): now finds the callback itself
-
-    ready("query:8429")
-
-try:
-    main()
-except TypeError as error:
-    print(f"TypeError: {error}")
-```
-
-```text
-TypeError: main.<locals>.ready() takes 1 positional argument but 2 were given
-```
-
-Six tests of `main` caught it, and the callbacks are named `on_bound` now.
-The same check came up elsewhere in the fold. A view's nested record class
-is `ShardView.CheckRecord`, not `ShardView.Check`, because the module
-imports the domain's `Check`, and a nested `Check` would hide it in the
-class body.
-
-## nonlocal only for real accumulation
-
-A closure can read an outer variable freely. Assigning to it is another
-matter: an assignment anywhere in a function makes the name local to that
-function, for the whole function.
-
-```python
-def replay_without(starts, lsns):
-    crossed = 0
-    def cross(lsn):
-        while crossed < len(starts) and lsn >= starts[crossed]:
-            crossed += 1
-    for lsn in lsns:
-        cross(lsn)
-    return crossed
-
-def replay(starts, lsns):
-    crossed = 0
-    def cross(lsn):
-        nonlocal crossed
-        while crossed < len(starts) and lsn >= starts[crossed]:
-            crossed += 1
-    for lsn in lsns:
-        cross(lsn)
-    return crossed
-
-try:
-    replay_without([10, 20], [5, 15, 25])
-except UnboundLocalError as error:
-    print(f"UnboundLocalError: {error}")
-print(replay([10, 20], [5, 15, 25]))
-```
-
-```text
-UnboundLocalError: cannot access local variable 'crossed' where it is not associated with a value
-2
-```
-
-![The example above, step by step. In replay_without(), cross assigns crossed, so crossed is cross's own local, and cross(5) reads it before it is set: UnboundLocalError. In replay(), nonlocal crossed makes the outer frame and cross share one cell; cross(5) leaves it at 0, cross(15) passes 10 and sets it to 1, cross(25) passes 20 and sets it to 2, and replay() returns 2](/images/gregoreo-7/scopes.svg)
-
-CPython keeps a variable that a closure reads in a cell, which the outer
-frame and the closure share. Reads go through the cell, which is why a late
-read sees the latest value. `nonlocal` lets the closure rebind the cell.
-Without it, `crossed += 1` creates a new local in `cross`, read before it
-is set.
-
-`nonlocal` is the one way a closure rebinds a name of the outer function,
-and the signature does not show it, so the rule allows it only where the
-outer truly accumulates. The 83 folds of the first wave added none.
-Each either returned a value or changed a container the outer owns. The
-store's replay is one of the few real cases: it counts segment starts it
-has crossed across calls, and the declaration says where the count starts:
-
-```python
-        # Accumulates across calls: 0 in the replay phase below, before the first.
-        crossed: int
-```
-
-The `on_bound` callback above is the other kind of case. It is called by a
-server, so it can't return a value to `main`, and `nonlocal bound` is how
-`main` learns the port was bound.
-
-## A closure can't be called from a test
-
-A test can reach a module function or a method. It can't reach a closure:
-
-```python
-def outer(values):
-    def keep(v):
-        return v > 0
-    return [v for v in values if keep(v)]
-
-try:
-    outer.keep
-except AttributeError as error:
-    print(f"AttributeError: {error}")
-print([c.co_name for c in outer.__code__.co_consts if hasattr(c, "co_name")])
-```
-
-```text
-AttributeError: 'function' object has no attribute 'keep'
-['keep']
-```
-
-The code object is there in `co_consts`. A function object is built only
-when `outer` runs, and nothing outside has a name for it. So every closure is tested through the
-function that holds it, which is what the project wants anyway: a test
-drives and observes the public API. A hook a test needs to be deterministic
-is an explicit seam. The compactor takes an `executor_factory`, a `clock`
-and a `timer`, so a test passes a thread or inline executor and a fake
-clock. A function a crash harness must share with the process, like
-`ready`, becomes public, and the guard's test-class exemption keeps a
-method a test overrides from being folded away.
-
-A monkeypatched private shows why. Two tests of the series cache simulated
-another reader loading the same block by patching the cache's segment
-flights. A refactor split those flights by kind of value, so series and
-block loads went through the column flights instead. The commit that
-caught it says "the rival load never ran, and the tests passed without
-their scenario". A patch on a private member keeps passing after the
-code stops calling that member. The fix moved the patch to the column
-flights and added an assertion that the rival load came first. It is still
-a patch on a private member, and the repository is not there yet. ruff's
-SLF001 counts 926 private-member accesses under `tests/` on 20 December
-(942 when the rule was decided; [part 8](/posts/gregoreo-guardrails/)
-follows that backlog), and it is not a gate.
-
 ## Coverage sees closures, mutmut did not
 
 coverage.py counts a closure's lines and branches like any others, so the
@@ -589,56 +313,6 @@ configuration. Mutation testing itself stayed, by hand, in every round
 ([part 4](/posts/gregoreo-tested-like-sqlite/#the-mutation-pass-moved-from-the-review-into-the-round)
 tells how it moved there).
 
-## The type checker and closures
-
-mypy at its strictest level checks a closure's body and wants its
-annotations, as for any function. The edge it has is narrowing:
-
-```python
-def head(lsns: list[int]) -> int:
-    first: int | None = lsns[0] if lsns else None
-    if first is None:
-        return 0
-
-    def after(lsn: int) -> int:
-        return lsn - first  # narrowed only if `first` is never assigned again
-
-    total = sum(after(lsn) for lsn in lsns)
-    first = None  # one assignment after the def, and the closure loses the narrowing
-    return total
-
-
-def head_fixed(lsns: list[int]) -> int:
-    if not lsns:
-        return 0
-    first = lsns[0]  # a new local, bound once, before the def
-
-    def after(lsn: int) -> int:
-        return lsn - first
-
-    return sum(after(lsn) for lsn in lsns)
-
-
-print(head([5, 7, 9]), head_fixed([5, 7, 9]))
-```
-
-```text
-$ mypy --strict e9_mypy.py     # mypy 2.5.0
-e9_mypy.py:7: error: Unsupported operand types for - ("int" and "None")  [operator]
-e9_mypy.py:7: note: Right operand is of type "int | None"
-Found 1 error in 1 file (checked 1 source file)
-
-$ python3.14 e9_mypy.py
-6 6
-```
-
-The program is right. mypy just can't know when `after` runs relative to
-the later assignment, so it falls back to the declared type. The project's rule: arrange that
-nothing reassigns the variable after the closure, or bind a new local
-before the `def`, and only where neither works, pass the value as a
-parameter with a comment. That parameter is one more accepted exception
-to "no parameter repeats the outer scope".
-
 ## Pickling stops at a closure
 
 `multiprocessing` with the spawn start method pickles what it sends to a
@@ -692,82 +366,3 @@ def exit_with_parent() -> None:
 
 The same constraint shapes the compactor's interface: what the pool runs
 is a module-level function with plain arguments.
-
-## A function object per call
-
-A `def` inside a function is a statement. It runs on every call and builds
-a new function object:
-
-```python
-import dis
-
-def decide(events):
-    def deciding(e):
-        return e > 0
-    return [e for e in events if deciding(e)]
-
-made = [i.opname for i in dis.get_instructions(decide)].count("MAKE_FUNCTION")
-print("MAKE_FUNCTION per call:", made)
-
-def outer():
-    def inner():
-        return 1
-    return inner
-
-print(outer() is outer(), outer().__code__ is outer().__code__)
-```
-
-```text
-MAKE_FUNCTION per call: 1
-False True
-```
-
-The code is compiled once and shared, and the function object is new each
-time. ADR 0066 lists every outer function on the write path that builds
-closures and how often: two per sample in `Deciding.decide` (a test pins
-three function objects there, counting a sort-key lambda), three per event
-dispatched in the store, five per remote write request in the
-decoder, and so on down to eight per compaction job. It measured about 55
-ns a closure in CPython, and under 0.5% of a sample's cost for
-`Deciding.decide`; the others were not measured on their own. Where a
-closure would run once per sample for little, the code is inline instead,
-and where only a rare branch needs one, it is defined in that branch, so
-an in-order sample pays nothing. A test parses those outer functions and
-pins how many closures each builds before its first return, so a new one
-on the hot path is a deliberate change. Speed is Rust's job in this
-project, and the Rust port is not bound by this rule.
-
-## Keeping a long outer function readable
-
-Folding moves code into fewer, longer functions. `TenantLog.recover` is
-305 lines with five closures, and the store's `__init__` is 918 lines with
-eleven. The final review flagged both. A function that long needs a table
-of contents, so each opens with a phase comment:
-
-```python
-        # The phases: the medium's names checked before anything is opened; the
-        # catalog and the audit opened (their closures halfway down); the newest
-        # snapshot found; the segments the replay reads, and the first one's head.
-```
-
-Closures sit at one level, in the order the phases run.
-
-## What the rule costs, and what holds it
-
-A closure can't be tested alone. A mutation tool built around top-level
-functions sees closures and nested classes badly, so mutants are written by
-hand. A function object is built per call. Long outer functions need
-phase comments to stay readable. The guard runs mypy once more in the fast
-gate, and it is exact only because the type gate is green. Existing code
-is not rewritten in passing; only new or touched code is held to the
-inner-types half.
-
-That half has no test. Whether a type is "one class's state" is a
-judgment, so reviewers check it, and the final review of every branch
-also checks each fold: no parameter repeating the outer scope, `nonlocal`
-only for real accumulation, late binding guarded, a long outer kept
-readable, chains folded as siblings. The closure half is a test because
-each single-use helper looks harmless on its own: 169 were already there
-the day after the rule was written, and no review would have gone back for
-them. Why a rule needs a machine, and the other machines gregoreo added
-for the same reason, is [part 8](/posts/gregoreo-guardrails/).

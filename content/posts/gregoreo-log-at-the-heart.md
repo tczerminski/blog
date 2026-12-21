@@ -189,8 +189,7 @@ give the full list. gregoreo's answer, from
 [part 1](/posts/write-ahead-log-from-scratch/#why-the-wal-comes-first), is
 a WAL that is the only source of truth: the series registry, every check's
 state and the decisions are projections rebuilt by replaying it. That is
-event sourcing, and its events are the domain's vocabulary, written down
-in order.
+event sourcing.
 
 ## One alert, end to end
 
@@ -264,8 +263,7 @@ Before [ADR 0049](https://github.com/tczerminski/gregoreo/blob/master/docs/adr/0
 decisions were recomputed on every replay and only the alert-level ones
 were copied to the audit. PENDING was recorded nowhere, so nobody could
 see how long an alert waited to fire. And if a release changed what
-`evaluate` returns, history silently changed with it: the same log, read
-by new code, told another story.
+`evaluate` returns, history silently changed with it.
 
 The ADR weighed four places for a decision: nowhere (replay is the
 record); the audit only (a second source of truth the WAL can't check); a
@@ -283,8 +281,7 @@ decides, and takes a check that disagrees out of service with a
 
 Every edge is one row of a table: `phases.py` has 13, keyed by (before,
 after, cause), and a move that is not in it raises `IllegalTransition`.
-So "why did it fire?" becomes "which fact took this edge?", and the answer
-is an LSN; [part 9](/posts/gregoreo-state-machines/) is about the tables.
+[Part 9](/posts/gregoreo-state-machines/) is about the tables.
 
 ## Facts name their causes
 
@@ -394,8 +391,7 @@ port into `ingest`, not built yet) as a fact,
 such as a `SegmentAudited` (the name is provisional), and retention
 deletes a segment only after that fact, the way a `.seg` goes only after
 its `SegmentCompacted`. A stopped audit therefore holds retention back.
-That is decided, not built. It fits the WAL-first rule: one commit point,
-and everything else derived from it.
+That is decided, not built.
 
 ## Derived files, and problems as facts
 
@@ -444,8 +440,8 @@ alert transitions from it, and `verify` reads the whole retained log.
 
 ## One writer, many readers: scaling around the constraint
 
-One writer per log sounds like the opposite of scaling. It scales well,
-as long as the design scales around the writer rather than through it.
+One writer per log scales well as long as the design scales around the
+writer rather than through it.
 The steps are roughly Goldratt's theory of constraints: name the
 constraint, keep everything else off it, pace the rest to it, and raise
 it only when nothing else is left.
@@ -473,7 +469,7 @@ The readers need nothing from the writer. The WAL and the audit are
 append-only, and a record's CRC tells a complete record from one being
 written, so `query`, `deliver` and `verify` read by offset, take no lock
 and send `ingest` no request; a reader that sees damage believes it only
-on a second look. Adding a reader is starting a process. SQLite's
+on a second look. SQLite's
 [WAL mode](https://www.sqlite.org/wal.html) makes the same trade: readers and the writer don't block each other, but
 "there can only be one writer at a time". What reading costs in freshness
 is in [part 10](/posts/gregoreo-seg-and-col/#what-the-split-costs).
@@ -482,7 +478,7 @@ What can't move off the writer is paced to it: requests queue, merge into
 one batch ([part 2](/posts/gregoreo-checks-in-the-write-path/#group-commit-one-sync-per-scrape)'s
 group commit), and a full queue answers 503, which
 [part 3](/posts/gregoreo-remote-write/#one-writer-thread-and-a-fail-stop-that-has-to-finish)
-shows is safe. The writer never drops a write silently. It pushes back.
+shows is safe.
 
 Raising the constraint means more logs. One `ingest` serves one tenant
 and one data directory, and the plan in
@@ -532,7 +528,7 @@ fires on its first sample is refused. Every fact goes through one writer.
 And every change of the domain updates the glossary, the event storm and
 an ADR in the same commit.
 
-That is a lot of ceremony for four samples. It pays when someone asks why
-an alert fired at 03:12 last Tuesday, or last year. The audit still holds
+These costs buy an answer when someone asks why an alert fired at 03:12
+last Tuesday, or last year. The audit still holds
 the edge, the sample that took it and its value, written when it was
 decided and never changed since.

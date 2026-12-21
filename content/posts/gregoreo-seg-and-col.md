@@ -223,8 +223,7 @@ cqrs is static.
 [Part 1](/posts/write-ahead-log-from-scratch/) built gregoreo's write-ahead
 log, and [part 5](/posts/gregoreo-compression/) compressed its closed
 segments from 25 bytes a sample to about one. This part says why there are
-two forms at all, and why the process that reads them is not the one that
-writes.
+two forms at all, and why a separate process reads them.
 
 A segment of the log starts as a `.seg`:
 records in arrival order, every series interleaved, the layout the writer
@@ -246,8 +245,7 @@ in Prometheus both live in one process. gregoreo differs in
 two ways. The columnar form replaces the log segment and keeps every LSN
 in it, so there is one log in two forms and not a log plus a store. And the
 reader of both forms is another process that shares nothing with the
-writer but the files. The two layouts follow from what a write and a read
-need from a file; the two processes have reasons of their own.
+writer but the files.
 
 ## What a write needs
 
@@ -255,7 +253,6 @@ The write side has one promise to keep: once `ingest` answers OK, the
 samples survive a crash. Alerting adds a second: a check's decision on a
 sample is durable with the sample, before the OK
 ([part 6](/posts/gregoreo-log-at-the-heart/#decisions-are-written-with-their-samples) explains how).
-Everything about the `.seg` follows from those two.
 
 A `.seg` is a sequence of the records from
 [part 1](/posts/write-ahead-log-from-scratch/#the-record-format), each with
@@ -324,8 +321,7 @@ of that I can think of costs the write side something it can't give:
   of its bytes.
 
 A column store's codec needs many samples of one series together; a log
-needs each batch on disk the moment it arrives. They want the same bytes in
-opposite orders. Rewriting later is the option gregoreo took, once a
+needs each batch on disk the moment it arrives. Rewriting later is the option gregoreo took, once a
 segment is closed.
 
 ## What a read needs: the `.col`
@@ -337,8 +333,7 @@ the `.col`'s codec byte by byte; here is the file around it:
 
 That is a tiny real segment, three series and 22 scrapes, run through the
 same builder `ingest`'s compaction child runs. It is far too small to say
-anything about compression (part 5 has the real numbers); it shows the
-shape. A block holds one series' samples, up to 4,096 of them, timestamps
+anything about compression (part 5 has the real numbers). A block holds one series' samples, up to 4,096 of them, timestamps
 and values in two columns. Blocks are packed into records of up to 64 KiB.
 After them come the segment's other records (definitions, facts), the way
 its batches were grouped, and an index with one entry per block: series,
@@ -379,9 +374,6 @@ disposable
 ([part 5](/posts/gregoreo-compression/#built-in-a-child-committed-by-a-fact)
 gives the rule).
 
-So the `.col` is the write side's storage, laid out for the read side. The
-read model, the thing you can delete and rebuild, lives somewhere else.
-
 ## Where the read side lives
 
 The read side is a separate process, `gregoreo query`
@@ -413,8 +405,7 @@ queries through another that is derived, disposable and rebuilt at every
 start. CQRS separates models, not processes: the process split is
 gregoreo's choice on top. And for history the read side has no store of
 its own: a cold read decodes the write side's `.col` and caches the
-result. That makes it CQRS over shared storage, closer to followers of a
-log than to a separately stored read database.
+result. That makes it CQRS over shared storage.
 
 ADR 0032 gives the reasons for another process rather than another
 thread, with the query API to come in mind. The weakest is the GIL,
@@ -448,10 +439,6 @@ out: "A read side never reaches into the write side's memory." Everything
 `query` knows comes from the files, which also makes it testable: tests
 check the cache against a fresh read of the same files, `LogSeries`.
 
-The `.seg` is shaped by the writer alone and the cache by the readers
-alone. The `.col` is the compromise: a layout for readers under the
-writer's rules (a record file, one sync per record, every LSN kept).
-
 ## What the split costs
 
 The split has five costs.
@@ -466,7 +453,7 @@ carry `caught_up: false`, which the page shows. ADR 0032 asks for a bound;
 there isn't one yet.
 
 Disk. The hot tail stays at 25 bytes a sample, up to 128 MiB at the
-default segment size, so the newest data is the most expensive. While a `.col` is being written, it sits beside its `.seg`,
+default segment size. While a `.col` is being written, it sits beside its `.seg`,
 and a disk limit counts both, so a roll during a compaction can delete one
 segment more than it otherwise would.
 

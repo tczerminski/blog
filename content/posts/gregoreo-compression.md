@@ -175,7 +175,7 @@ a restart without its saved state, warms up by replaying samples from the
 start of the newest closed segment. So alerting only ever reads `.seg`
 files and never decodes a `.col`. The rule goes by position: a check warms
 up from the same samples whether the older segments have been compacted yet
-or not, so a compacted store decides exactly like an uncompacted one.
+or not.
 
 Oldest first, because retention deletes oldest first, so "every closed
 segment but the newest is a `.col`" stays a rule with no holes in it. A
@@ -280,8 +280,8 @@ The codec has a known weak spot: a full-precision random float, with no
 short decimal, costs over 9 bytes before zstd, more than its 8 raw bytes. A
 per-block "all raw" mode would fix it, so I measured whether real data
 needs one. An all-raw encoding would have been smaller for 317 of 1,923
-blocks of the 8 MiB run and would have saved 0.7% of the block bytes. The
-median mantissa in this data has one digit. Not worth a format change.
+blocks of the 8 MiB run and would have saved 0.7% of the block bytes, too
+little for a format change. The median mantissa in this data has one digit.
 
 Zeros have a cost of their own: a zero is (0, 0), so one `0.0` among round
 thousands pulls the block's exponent down. 4,096 round thousands take
@@ -290,7 +290,7 @@ changes the format, so it waits for version 2.
 
 ## Lossless, proven before anything is written
 
-"Lossless" is a claim, so the builder proves it every time. After encoding a
+The builder proves the encoding lossless every time. After encoding a
 segment, it rebuilds every logical record of the segment from the `.col` and
 compares them with the `.seg`'s records, byte for byte and LSN for LSN. A
 `.col` that fails is never written. The rebuild puts back each record's
@@ -318,7 +318,7 @@ A `.col` is complete once its end record is durable. Without it, it's
 unfinished work, and recovery deletes it. That needs no atomic rename,
 which object storage doesn't have either.
 
-There was a cost hiding in that choice. Every append is synced (part 1's
+Every append is synced (part 1's
 rule), and my first layout had one record per block: 100,000 series meant
 100,000 syncs per segment roll. Blocks are now packed, greedily and in
 order, into records of up to 64 KiB, so syncs scale with the size of the
@@ -345,7 +345,7 @@ records, then a fact (an event recorded in the log),
 `SegmentCompacted(start, end, size, physical hash)`, synced like every
 other record, and then deletes the `.seg`.
 
-The order is the invariant. Before the fact, the `.seg` holds the segment
+Before the fact, the `.seg` holds the segment
 and recovery deletes any `.col` beside it. After the fact, the `.col` holds
 it and must be there, of the size the fact records, or a start refuses;
 `gregoreo verify`, a separate read-only command, checks the hash. Every
@@ -451,8 +451,7 @@ of gregoreo's bytes.
 Split by stream, each compressed on its own, gregoreo's full blocks are
 0.535 bytes a sample of timestamps and 0.481 of values at 15 s, and 0.503
 and 0.416 at 1 s. The timestamps alone cost more than everything
-VictoriaMetrics stores, 0.459 and 0.407. With values at zero bytes,
-gregoreo would still be larger.
+VictoriaMetrics stores, 0.459 and 0.407.
 
 Two things make them expensive. The first is jitter: three quarters of the
 deltas of deltas aren't zero, so the one `00` byte a step of a regular
@@ -497,7 +496,7 @@ to 5.0 times the full-block bytes for its `.col` files at 15 s.
 VictoriaMetrics merges its parts over time, so its blocks aren't bounded by
 a segment; it wasn't run at short blocks.
 
-So there are two levers. At full blocks, the gap to VictoriaMetrics is
+At full blocks, the gap to VictoriaMetrics is
 mostly timestamps. At short blocks, block length costs up to 5 times more,
 and merging `.col` files across segments into longer blocks would address
 it.

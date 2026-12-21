@@ -108,8 +108,7 @@ Numbers and their sources (gregoreo repository unless said):
 [part 2](/posts/gregoreo-checks-in-the-write-path/) put alerting checks
 into its write path. Everything in gregoreo rests on one promise: an
 acknowledged sample is never lost, and a decision made from it can be
-replayed and explained. That promise is worth as much as the tests behind
-it.
+replayed and explained.
 
 The reference for storage that doesn't lose data is SQLite, and SQLite
 publishes [how it is tested](https://www.sqlite.org/testing.html). I copied
@@ -202,7 +201,7 @@ or after what the previous phase proved durable.
 
 ## Coverage says a branch ran, not that a test would notice
 
-Full branch coverage is a floor. It says every branch ran, and nothing
+Full branch coverage says every branch ran, and nothing
 about whether a test would fail if the branch did the wrong thing.
 Mutation testing asks that question: change the code a little (`>` into
 `>=`, drop a call, swap two arguments), run the tests, and see whether any
@@ -219,8 +218,7 @@ pinned what had been built rather than what had been asked.
 An agent that has just written a function writes tests whose expected
 values it reads off that function. The tests pass at once, coverage
 reaches 100, and the review sees green. Nothing in that loop is
-independent of the code under test. It is the same reason a differential
-test needs an oracle that wasn't derived from the implementation.
+independent of the code under test.
 
 ## Tests by a separate author
 
@@ -245,7 +243,7 @@ instead of a test written to cover the code that exists.
 A wrong test costs a round trip, where a single author would have fixed it
 in a second. That cost buys the independence: the test stays a separate
 reading of what was asked, and the implementer can't turn a red test green
-by weakening it. The rule doesn't rest on the implementer's good will. An
+by weakening it. An
 instruction can be read loosely when a gate is failing, and an empty diff
 can't. Neither branch's ledger records an implementer changing a test. One
 implementer stopped halfway through a refactoring and handed the work back,
@@ -301,8 +299,8 @@ shrank to one axis top, in a round already ruled to be the last of the
 task. The code, the models (Opus 5.5 on every commit, Fable 5.2 for every
 review) and the way reviews counted stayed the same. The 17% is the test
 author's own count and the other rates are a reviewer's, so they are not
-one series. One round against three proves nothing alone, but it points
-the same way as the first branch.
+one series. It is one round against three, and it points the same way as
+the first branch.
 
 Every number in the chart comes from these two branches, over two days.
 The threshold fix at the bottom went through the split and the pass from
@@ -312,7 +310,7 @@ its first commit, and its review found 1 survivor in 30 mutants.
 
 Some mutants survive because no input can tell them from the original.
 They are equivalent, and the easy response is to mark them and move on.
-The rule here is stricter. An equivalent mutant needs a proof, and the
+Here an equivalent mutant needs a proof, and the
 proof usually says something about the code.
 
 The config loader reads JSON numbers through a hook and marks one that
@@ -354,15 +352,13 @@ Above 2^53, a float holds only every second integer. The integer
 `2**53 + 3` rounds to `9007199254740996.0`, so a check with that integer
 threshold and the same check with that float threshold hashed to one
 version, and so had one identity. A sample of exactly
-`9007199254740996.0` is above the integer and not above the float. One
-identity made two different decisions. Replay a log written under one
+`9007199254740996.0` is above the integer and not above the float. Replay a log written under one
 spelling with the config rewritten to the other, and the check meets
 decisions its own definition would never have made.
 
 A reviewer agent found it with a probe while checking a code comment that
 said samples were "compared as floats". It built both checks, compared
-their identities, and fed them the sample. The comment described what the
-code was meant to do, and the probe showed it didn't.
+their identities, and fed them the sample.
 
 One option was to compare and hash integers exactly, which adds a second
 kind of threshold and a new version for every integer threshold in use.
@@ -392,8 +388,7 @@ behaviour, such as docs, a comment or a rename, skips the split, and
 deciding which changes have behaviour is itself a review question.
 
 Writing a test costs an agent almost nothing, so agents write thousands of
-them. Tests that read their expected values off the code are worth little
-however many there are. On these two branches, where one agent wrote both
+them. On these two branches, where one agent wrote both
 the tests and the code, reviews found 29 to 45% of their mutants alive. With
 a separate test author and no pass, they found 24 to 30%. With the mutation pass
 added before the review, reviews found 0 to 6.5% in the code under test

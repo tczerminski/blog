@@ -180,8 +180,7 @@ Three fields, eight combinations. Only four of them mean anything. The
 others are still values the program can hold: `firing=False` with
 `resolving_since=70` is a series waiting to resolve an alert it never
 fired. Code that reads `firing` says it's fine; code that reads
-`resolving_since` is counting down to a resolve. Both are right about
-their own field, and nobody is right about the series.
+`resolving_since` is counting down to a resolve.
 
 ![A sketch of a design gregoreo does not use: three fields, firing, pending_since and resolving_since, have 8 combinations; gregoreo's SeriesState has a variant for 4 of them (OK, Pending, Firing, Resolving). The other 4, such as resolving without ever firing, are values the fields can hold and the machine cannot.](/images/gregoreo-9/flags.svg)
 
@@ -360,8 +359,7 @@ at 60 s?" is answered by the fact at LSN 711: a `FIRED` edge whose window
 opened at 40 s and held three samples, caused by the sample at LSN 686.
 The cancelled wait at LSN 479 is there too, with the window it abandoned,
 so "why didn't it fire at 20 s?" has an answer in the log as well.
-Because every edge is a fact, the phase between two facts is constant: a
-reader of the log never has to work out what happened in between.
+Because every edge is a fact, the phase between two facts is constant.
 
 Today a decision cites one cause, its sample. When facts get several
 causes ([part 6](/posts/gregoreo-log-at-the-heart/#facts-name-their-causes)
@@ -388,7 +386,7 @@ next sample above fires it exactly as it would have fired the live one.
 
 ## An illegal edge is refused
 
-A refused transition has to be visible, not swallowed. The test suite has
+The test suite has
 a check whose `_step` is deliberately broken: a sample above the
 threshold moves `OK` straight to `RESOLVING`, a move no row allows. In a
 real store:
@@ -399,8 +397,7 @@ real store:
 It is a `ValueError`, so the store handles it the way it handles any
 check that fails: it writes a `CheckQuarantined` fact naming the check's
 identity, the sample at LSN 307 and the error. No phase change is
-recorded, and the series stays `OK`. A move nobody drew never reaches the
-log. Since part 2, where a quarantine wasn't written down and a restart
+recorded, and the series stays `OK`. Since part 2, where a quarantine wasn't written down and a restart
 brought the check back, quarantine has become a fact that holds across
 restarts ([part 6](/posts/gregoreo-log-at-the-heart/#derived-files-and-problems-as-facts)).
 
@@ -444,7 +441,7 @@ TRANSITIONS = MappingProxyType(
 Both machines move only through one function, `step`, which is a
 dictionary lookup that raises `IllegalTransition` for a missing pair.
 `STOPPED` and `FAILED` have no rows out, so they are final by
-construction: nobody wrote "if stopped, return".
+construction.
 
 `FAILED` is fail-stop. A sink that raised may or may not hold the
 notification (a journal line written, its sync failed), and handing on
@@ -509,8 +506,7 @@ three ways.
 
 The first is literal. `tests/test_phases.py` writes the thirteen rows out
 by hand and compares them with `TRANSITIONS`. It never imports the
-expected table from the code, because a table compared with itself proves
-nothing. Then it generates every other combination of two phases and one
+expected table from the code, which would compare the table with itself. Then it generates every other combination of two phases and one
 of the three causes (the third, a config, never moves a series): 35 of
 them, and checks each one is refused. `deliver`'s tests do the same for
 both of its tables, and parse the Mermaid diagrams in its docs to check
@@ -566,8 +562,7 @@ same examples every time), 60 examples:
 (Trimmed from 22 lines to the thirteen rows of the table: the others
 count samples that took no edge, and restarts.) Every row shows up. The rarest
 sample row, the window restart in `RESOLVING`, came up in 6 of the 60
-examples, and a drop out of `RESOLVING` in 2. A row that no run reaches
-would show up here as missing before it showed up as a bug.
+examples, and a drop out of `RESOLVING` in 2.
 
 The third way is the docs. The diagrams in the check docs are marble
 diagrams, and a test runs them:
@@ -588,7 +583,7 @@ build, and the failure names the file and the line of the wrong row.
 
 ## What isn't a machine, and what isn't built
 
-Not every piece of state is a lifecycle. The HA leader of each cluster
+The HA leader of each cluster
 ([part 3](/posts/gregoreo-remote-write/#ha-pairs-one-leader-per-cluster-in-the-log))
 is a table, cluster to leader and last-seen time, changed only through
 `apply` and `observe` and replayed like everything else; it has no phases

@@ -159,7 +159,7 @@ There are two very different reasons a record can be invalid:
 
 Syncing after every append is what makes these distinguishable: since each
 append waits for the previous one to be durable, **a torn write is always
-the last thing in the file**. Nothing valid can ever follow it.
+the last thing in the file**.
 
 It's tempting to turn that around and say "so the first invalid record must
 be the torn tail, truncate there". That's a legitimate design, and real
@@ -175,7 +175,7 @@ Its length field is just as untrustworthy as the rest of it, so there's no
 jumping over it to see what comes next. This is where making the LSN equal
 to the offset pays off a second time. Every later position in the file can
 be tried as the start of a record, and a header whose LSN equals its own
-position *and* whose checksum matches isn't a coincidence. It's a real
+position *and* whose checksum matches is a real
 record:
 
 ```python
@@ -209,8 +209,7 @@ from the end can't be the last one. True, but the window is measured in
 bytes, not records. A sample record is 41 bytes, so the last 64 KiB hold
 about 1,600 of them, and corruption in any of those would have been
 mistaken for a torn write and silently truncated, taking hundreds of
-acknowledged samples with it. Exactly the failure the whole mechanism
-exists to prevent.
+acknowledged samples with it.
 
 One case stays genuinely ambiguous: if corruption hits the very last
 record, nothing follows it, and it looks exactly like a torn write. Recovery
@@ -273,7 +272,7 @@ also means the key is a tuple of pairs, not a list: my first attempt at
 aren't hashable.
 
 **A definition must come before the first sample.** Recovery enforces it: a
-sample for an unknown series ID is an error, not something to skip. On the
+sample for an unknown series ID is an error. On the
 writing side it falls out of the next decision.
 
 **There is one public write operation.** Callers shouldn't think about
@@ -399,7 +398,7 @@ in between would leave a check that already reacted to data the log no
 longer has, and replaying the log would then produce a *different* history
 of decisions than the one that actually happened. For a database whose whole
 point is that check state can always be rebuilt, "rebuilt" has to mean
-"identical". So: durable first, react second. That makes the cost of the
+"identical". That makes the cost of the
 sync part of the time to detection, which is exactly why it needs to get
 cheaper (see the open questions).
 
@@ -421,13 +420,11 @@ def subscribe(self, projection: Projection) -> None:
     self._projections.append(projection)
 ```
 
-There's no "load check state from somewhere" code path at all. State is
-whatever the log says it is.
+There's no "load check state from somewhere" code path at all.
 
 **Recovery is no longer something you call.** It runs in the store's
 constructor, so a store that hasn't been recovered can't exist, and the
-"`append` before recovery" bug from earlier isn't just fixed, it's
-unrepresentable.
+"`append` before recovery" bug from earlier can no longer happen.
 
 ### What *is* the aggregate, though?
 
@@ -441,8 +438,7 @@ But an aggregate that spans the whole database is a smell, and `gregoreo`'s
 own design argues against it. The plan is to shard by entity: a mandatory
 key label decides which shard a series belongs to, so every check about one
 entity has all its data locally, and a series never changes shards. In that
-world there's naturally one log and one registry *per shard*, not one for
-everything. The global invariants shrink to "unique within a shard", which
+world there's naturally one log and one registry *per shard*. The global invariants shrink to "unique within a shard", which
 is exactly the scope a shard can enforce on its own.
 
 ## Open questions
@@ -466,8 +462,7 @@ is exactly the scope a shard can enforce on its own.
   for replay to reproduce the same decisions, it has to be known which
   version of a check was active at each LSN. Checks are configured through
   GitOps, so deploying a new version probably needs to be an event in the log
-  too, something like `CheckDeployed(namespace, commit)`, not just a config
-  reload in memory.
+  too, something like `CheckDeployed(namespace, commit)`.
 - Time comes from the data, which makes missing data special. Checks
   have a `debounce` (how long a condition must hold before firing) and a
   `resolve_debounce` (how long it must be false before resolving), each

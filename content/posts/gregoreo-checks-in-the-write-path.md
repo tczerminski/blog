@@ -85,11 +85,10 @@ class Check(Projection, Protocol):
 `Transition` to an outbox; whoever calls `drain` decides what to do with
 it. That split is what makes replay safe: after a restart, the log is fed
 through every check again and every decision is rebuilt, but nobody gets
-notified twice just because the process restarted. Rebuilding a decision
-and acting on it are different things, and only the store does the second.
+notified twice just because the process restarted.
 
-Each transition carries the LSN of the sample that caused it. That is the
-"why" from part 1: a decision points at exactly the data it was made on.
+Each transition carries the LSN of the sample that caused it, so, as part 1
+asked, a decision points at exactly the data it was made on.
 
 ## Time comes from the samples
 
@@ -134,8 +133,7 @@ possible. So it became an explicit automaton with four phases:
    └───────────────────────────────────────┘  └──────▶ FIRING
 ```
 
-`RESOLVING` is internal: to the outside world it's still `FIRING`, which
-is exactly what "don't resolve yet" means. Every edge of the automaton is
+`RESOLVING` is internal: to the outside world it's still `FIRING`. Every edge of the automaton is
 one row in a test table (fourteen of them), which turned out to be the most
 readable specification of the check I have.
 
@@ -165,7 +163,7 @@ ever being unsynced.
 
 That record was bookkeeping at first: a cursor the checks never saw. Then I
 admitted what gregoreo is meant to become: the whole alerting box,
-routing, on-call schedules and escalations included. In that box, who was told, how, where and when *is*
+routing, on-call schedules and escalations included. In that box, who was told, how, where and when is part of
 the domain. It's also a fact the log can't rebuild: who is on call changes,
 so a replay tomorrow can't say who was paged today. So a delivery round is
 now a domain event. It holds every notification (which transition, to
@@ -247,8 +245,7 @@ The headline numbers:
 
 ![A WAL append is 94% waiting for the disk: 2.12 ms of 2.24 ms per sample is the sync (F_FULLFSYNC); in memory the whole append takes 3.03 µs](/images/gregoreo-2/wal.svg)
 
-That would make a nice slide. The more useful part was what the benchmark
-found on the way.
+The more useful part was what the benchmark found on the way.
 
 ## What the benchmark found
 
@@ -258,8 +255,7 @@ A `validate` command reruns a small configuration in real time, with real
 sleeps. Latencies agree within 20 ms, but the same code runs 7–10x
 slower in real time: a process that sleeps between scrapes wakes up on a
 slower, colder CPU. So push's microseconds are a lower bound; in real time
-they're milliseconds. Poll's delays are seconds, so the comparison stands,
-but the slide changes.
+they're milliseconds. Poll's delays are seconds, so the comparison stands.
 
 ### "Missed" meant two different things
 
@@ -297,8 +293,7 @@ per sample and could no longer keep up with the data in real time.
 
 ![Before routing: with 1,000 varied checks a series matches 13 of them, so push pays 209 µs per sample for 1,000 checks](/images/gregoreo-2/mixed-before-routing.svg)
 
-Poll, with an index, only touches the series a rule selects. The fix is the
-same idea pointed the other way.
+Poll, with an index, only touches the series a rule selects.
 
 ## Routing samples to the checks that want them
 
@@ -365,7 +360,7 @@ one WAL record and one sync, and `append()` is a batch of one.
 At 10,000 series a durable append now costs 6 µs per sample, against
 4.8 µs with no disk at all. The price is latency: a check sees a sample
 only once its whole batch is on disk, so push fires 54 ms after the anomaly
-instead of microseconds. Still seconds ahead of any poll.
+instead of microseconds.
 
 ## My polling baseline was unfair, again
 
@@ -390,8 +385,7 @@ database are a distributed system, with its whole category of failures:
   away from the data.
 
 In gregoreo a check sees a sample in the same process, in the same write,
-in the order of the log. None of those failures can happen, because there
-is nothing for them to happen between. Only delivering an alert to the
+in the order of the log. None of those failures can happen. Only delivering an alert to the
 outside still crosses a network, and that's at least once, from the log.
 
 And gregoreo replaces both vmalert and the database.
@@ -435,8 +429,7 @@ VictoriaMetrics + vmalert 40–106 s, or 16 s with its 30 s query offset
 turned down to 1 s.
 
 None of this is an authoritative benchmark: single runs of 7 minutes, on
-one laptop, with a prototype's storage. It wasn't meant to be one. It was
-meant to confirm or refute an intuition: that checking samples as they are
+one laptop, with a prototype's storage. It was meant to confirm or refute an intuition: that checking samples as they are
 written is cheaper and faster than asking for them again. It didn't refute
 it, so it's worth building the storage under it properly.
 

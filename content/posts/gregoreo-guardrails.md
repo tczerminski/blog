@@ -188,8 +188,7 @@ morning. `union-attr` errors went from 26 to 173, and 147 of the 173 sit in
 a function nested in another; none of the 26 did. mypy's narrowing of an
 `x | None` doesn't always reach a closure
 ([part 7](/posts/gregoreo-inner-types-and-closures/#the-type-checker-and-closures)
-shows the edge, and ADR 0068 records it). Written under both checks from
-the first commit, each function would have been shaped once for both.
+shows the edge, and ADR 0068 records it).
 
 The second case is asserts. The ban on `assert` in the package came from
 the same branch. Master held 65. The commit that typed the `facts` package
@@ -205,8 +204,7 @@ directing agents. It says nothing about a team or a year.
 
 ## Why agents make this worse
 
-A rule written in prose is read; a rule a test holds is run. Agents widen
-that gap in two ways, and the ledgers show both.
+Agents make a rule written only in prose weaker in two ways, and the ledgers show both.
 
 The first is volume. gregoreo's closure rule says that a function used by
 one function only lives inside it, where a reader sees it in use. It went
@@ -224,7 +222,7 @@ The second is that an agent reports a task as done when the checks it ran
 are green, and it may run fewer than it should. On the unmerged branch, a
 task on the benchmark's charts had to read matplotlib's line data as
 floats. Over two rounds the test authors added three `cast`s for it. mypy
-passed, since a cast exists to make mypy pass, and two scoped reviews read
+passed, and two scoped reviews read
 the diffs without a word about them. The census of escape hatches
 (below) would have failed the first of those commits, but the test authors
 ran mypy, not the whole fast gate. The controller's ledger shows the gates
@@ -270,8 +268,7 @@ import does in Python. Importing `gregoreo.query.domain.episodes` first runs
 infrastructure, which reads the compacted `.col` format. Rule 12 says
 ingest must not know that format, and the test follows imports through
 package inits. So every one of the 17 ingest modules that reaches the store
-now reaches `.col`. A reviewer reading that one-line diff would see a
-harmless import of a domain type.
+now reaches `.col`.
 
 Its docstring lists its limits: rule 9, which keeps every process but
 ingest from opening the log for writing, finds writers by name, so it
@@ -282,7 +279,7 @@ a few rules, with one more as each directory appeared.
 ## A type checker as a gate
 
 gregoreo had annotations from its first commit, and nothing checked them
-until 19 December. A wrong annotation reads like documentation. On master
+until 19 December. On master
 since 20 December, mypy runs at its strictest level over the package, the
 tests and the benchmarks with one configuration
 ([ADR 0068](https://github.com/tczerminski/gregoreo/blob/master/docs/adr/0068-types-are-checked-at-the-strictest-level.md)):
@@ -311,8 +308,7 @@ cannot hold the illegal state, an explicit refusal with a test, or a
 `raise` under a coverage pragma that says why the line can't run.
 
 Strict mode has escape hatches, such as `cast`, `# type: ignore`, an
-explicit `Any` or a `TypeGuard` whose body proves nothing. Each tells the
-checker something instead of showing it.
+explicit `Any` or a `TypeGuard` whose body proves nothing.
 [`tests/test_type_gate.py`](https://github.com/tczerminski/gregoreo/blob/master/tests/test_type_gate.py)
 keeps a census of them, pinned by the text of the line rather than its
 number, so a pin survives edits above it. A new one fails the gate until
@@ -326,7 +322,7 @@ The closure rule's test,
 depends on this gate. To say that a private helper has one caller it must
 know which function each call refers to, and it takes that from mypy
 ([part 7](/posts/gregoreo-inner-types-and-closures/#a-function-used-once-lives-where-it-is-used)
-shows how). One check had to exist before the other could.
+shows how).
 
 ## Planned, not built
 
@@ -360,15 +356,14 @@ databases. Its first run found no known vulnerabilities in 44 packages. It
 runs on every push, which catches a change that locks a vulnerable version,
 and every night, which catches an advisory published with no commit. It is
 not a gate, because an advisory published today would turn an unchanged
-commit red and nothing in the tree could make it green again. A gate has to
-be a function of the commit.
+commit red and nothing in the tree could make it green again.
 
 A nightly mutmut run was built on the same branch and removed two hours
 later, because it doesn't fit how the code is written
 ([part 7](/posts/gregoreo-inner-types-and-closures/#coverage-sees-closures-mutmut-did-not)
 has the reasons). The trial also measured its cost: a
 selection by changed file reached about 24,000 mutants and over five hours
-against a three-hour limit. Not every check pays.
+against a three-hour limit.
 
 ## What I would add on day one
 

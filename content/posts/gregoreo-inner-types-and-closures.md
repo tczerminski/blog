@@ -169,7 +169,7 @@ class Alert:
 
 The name says whose state it is. It used to be one three-valued enum shared
 by alerts and series, so an alert in `pending` could be stored although it
-never happens. Split and nested, the illegal state can't be written down.
+never happens.
 
 The deliverer's lifecycle is a state machine, and its states, events and
 transition table sit in the class too, so a reader finds the lifecycle
@@ -251,7 +251,7 @@ NameError: name 'Tail' is not defined
 
 A dict literal in the class body works, as `TRANSITIONS` does. A comprehension that names the
 nested class in its body does not, even on Python 3.14, where comprehensions
-are inlined. Inside methods the full name is the price of nesting.
+are inlined.
 
 ## A function used once lives where it is used
 
@@ -355,7 +355,7 @@ statements apart from each other. The fix passes them:
         def _roll(start: int, manifest: tuple[ManifestEntry, ...]) -> None:
 ```
 
-The rule cuts both ways. Here is late binding written on purpose, in
+Here is late binding written on purpose, in
 `gregoreo/__main__.py`, where a page renderer needs the live shard before
 the shard exists:
 
@@ -370,8 +370,7 @@ the shard exists:
 ```
 
 The lambda names `live` one line before `live` is assigned. That is legal,
-because nothing reads the name until a page renders. The comment carries
-the proof.
+because nothing reads the name until a page renders.
 
 ## A parameter that repeats the outer scope
 
@@ -588,8 +587,7 @@ weighed against the style, and on 20 December, before the nightly job
 reached the main branch, the project dropped the tool, the job and its
 configuration. Mutation testing itself stayed, by hand, in every round
 ([part 4](/posts/gregoreo-tested-like-sqlite/#the-mutation-pass-moved-from-the-review-into-the-round)
-tells how it moved there). A mutant written by hand goes into a
-closure's line or a nested class's method as easily as anywhere else.
+tells how it moved there).
 
 ## The type checker and closures
 
@@ -635,8 +633,7 @@ $ python3.14 e9_mypy.py
 ```
 
 The program is right. mypy just can't know when `after` runs relative to
-the later assignment, so it falls back to the declared type. It's the same
-late binding, seen by the type checker. The project's rule: arrange that
+the later assignment, so it falls back to the declared type. The project's rule: arrange that
 nothing reassigns the variable after the closure, or bind a new local
 before the `def`, and only where neither works, pass the value as a
 parameter with a comment. That parameter is one more accepted exception
@@ -753,8 +750,7 @@ of contents, so each opens with a phase comment:
         # snapshot found; the segments the replay reads, and the first one's head.
 ```
 
-Closures sit at one level, in the order the phases run. A reader can skip
-a closure's body and still follow the outer function.
+Closures sit at one level, in the order the phases run.
 
 ## What the rule costs, and what holds it
 

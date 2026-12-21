@@ -150,16 +150,16 @@ stops one byte past it however well the body compresses
 
 ## The status code is the protocol
 
-A remote write sender doesn't read your error message. It reads the status
-code, and the code tells it what to do next. Prometheus never resends
+A remote write sender acts on the status code alone, and the code tells
+it what to do next. Prometheus never resends
 after a 4xx. After a 5xx it resends with backoff, for as long as its queue
 holds the batch, and every batch behind it waits.
 
-So the status code decides whether data moves. My
+My
 [Go relay for vmagent](/posts/protobuf/) got it wrong: it answered 502 to
 a body it couldn't decode. That body fails the same way
 every time, so the sender retried it for ever and held back everything
-queued behind it. One bad request stopped the pipeline.
+queued behind it.
 
 ![After a 400 the sender drops batch 1 and sends batch 2, which gets a 204; after a 503 it backs off and resends batch 1, which gets a 204; a relay that answers 502 to a body it can't decode gets that body resent for ever, and batch 2 never goes](/images/gregoreo-3/status-codes.svg)
 
@@ -176,7 +176,7 @@ gregoreo's answers:
 
 A missing `Content-Encoding` is a 400 and not a 415, because 415 means
 "try another form", and a body with no encoding isn't in some other form
-the sender could switch to. It's malformed. The 32 MiB limit is
+the sender could switch to. The 32 MiB limit is
 VictoriaMetrics' own `-maxInsertRequestSize` default, so anything a sender
 can push into the stack gregoreo replaces, it can push here too.
 
@@ -242,12 +242,11 @@ harmless.
 The first version of that exit could hang. It waited for the HTTP handler
 threads, so the 503s would reach their senders, and a client that had
 sent half a body and stopped kept its thread blocked on a socket read for
-ever. One stalled client was enough to keep a broken process alive.
+ever.
 
 Every handler now has a 30 s socket timeout (Prometheus' default
 `remote_timeout`), which limits only how long a connection may stay
-silent, and joining the handlers has one deadline in total. A fail-stop design holds only if every path
-to the stop is bounded, including the paths the failure didn't touch.
+silent, and joining the handlers has one deadline in total.
 
 ## What the real senders did
 
@@ -288,9 +287,8 @@ Prometheus 3.17 configured for 2.0 doesn't fall back. It logs the 415 as a
 "non-recoverable error", drops the batch, counts its samples in
 `prometheus_remote_storage_samples_failed_total`, and sends the next batch
 as 2.0 again. Nothing is retried and nothing is written. 415 is still the
-right answer, since it says why, and vmagent does fall back on it. It just
-rescues no data from Prometheus: a Prometheus set to 2.0 must be set back
-to 1.0 to write to gregoreo.
+right answer, since it says why, and vmagent does fall back on it, but a
+Prometheus set to 2.0 must be set back to 1.0 to write to gregoreo.
 
 ### vmagent's default queues reorder a series
 
@@ -329,7 +327,7 @@ Take two replicas scraping 3 s apart every 15 s. Their samples interleave
 as A@0, B@3, A@15, B@18, and each is strictly later than the last, so all
 are accepted. A check with `debounce: 3`, three samples above the
 threshold, then fires after 15 s instead of 30 s, on values from two
-different sources. The debounce counts senders instead of scrapes.
+different sources.
 
 VictoriaMetrics deduplicates with a time window per series
 (`-dedup.minScrapeInterval`), but a series still jumps between replicas,
@@ -340,9 +338,8 @@ been silent for longer than `failover_timeout`.
 
 The cost is a gap when the leader dies: longer than `failover_timeout`, by
 less than one scrape interval. In the picture that's 33 s, with a 30 s
-timeout and 15 s scrapes. In exchange, checks get one coherent stream and
-never learn that HA exists: they see one series per target, as if there
-were one scraper.
+timeout and 15 s scrapes. In exchange, checks get one coherent stream: they
+see one series per target.
 
 ![An HA pair scraping every 15 s, 3 s apart, failover_timeout 30 s: replica a is elected by its first sample at 0 s; b's samples at 3 s and 18 s are dropped and answered 204; a stops after 15 s; b at 33 s is dropped because 33 is not after 15 + 30 = 45; b at 48 s takes over, and the leader change is written in the same record as that sample; the stored series has a gap of 33 s, from 15 s to 48 s](/images/gregoreo-3/ha-leader.svg)
 
@@ -420,8 +417,7 @@ With an HA pair, in a single local run at N=1,000 and K=10
 ([ADR 0014](https://github.com/tczerminski/gregoreo/blob/master/docs/adr/0014-alerting-cost-against-a-real-stack.md)),
 the WAL was the same 0.6 MiB with and without `--ha`, so the follower's
 samples are never written. Its requests are still decoded
-in full before the HA filter drops their samples, which is work that
-changes no data.
+in full before the HA filter drops their samples.
 
 ## Open questions
 

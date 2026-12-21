@@ -163,8 +163,8 @@ origin/master:<path> on 2026-12-20).
 [Part 1](/posts/write-ahead-log-from-scratch/) built a write-ahead log,
 [part 2](/posts/gregoreo-checks-in-the-write-path/) put alerting checks
 into its write path, and parts [3](/posts/gregoreo-remote-write/) to
-[5](/posts/gregoreo-tested-like-sqlite/) were about what goes into that
-log, how it shrinks, and how it is tested. This part is about the shape of
+[5](/posts/gregoreo-compression/) were about what goes into that
+log, how it is tested, and how it shrinks. This part is about the shape of
 the program around the log: event sourcing, domain-driven design, and
 processes that share nothing but files.
 

@@ -515,7 +515,7 @@ VictoriaMetrics stores. Since then the next format change has been
 decided, but nothing of it is built and it has no ADR yet: one zstd frame
 over a group of series' blocks, rather than one per block, so the
 compressor sees the timestamp columns many series share. It replaces part
-4's candidate, a timestamp column stored once.
+5's candidate, a timestamp column stored once.
 
 The numbers come from a script in this blog's repository,
 `scripts/gregoreo-10/group_zstd.py`, run in gregoreo's dev container on the same committed 15 s corpus as part 5, with the series in the

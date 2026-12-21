@@ -24,7 +24,6 @@ a minute; checks in the write path missed none of 120.
 
 The [series start page](/gregoreo/) has a glossary of its terms and suggested reading orders.
 
-<!-- The update note below links parts 3, 6 and 9, which are drafts: it must go live together with them. -->
 
 > Update, 2026-12-20: several designs in this post have changed since it
 > was published. A quarantine is now written down, as a `CheckQuarantined`

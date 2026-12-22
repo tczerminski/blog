@@ -81,7 +81,7 @@ rebuild from its log at any time.
 
 ## A record that lost its place
 
-![Two nodes' log files, drawn as rows of records. Node A leads and writes global record 7, then loses power. Node B writes its vote, a local fact, and as the new leader its own global record 7. Node A comes back and appends RecordRejected, a local fact naming its first record 7, and then node B's record 7. The files differ, and reading the global records that count gives 5, 6, 7 on both](/images/gregoreo-11/rejected-record.svg)
+![Two nodes' log files, drawn as rows of records. Node A leads and writes global record 7, then loses power. Node B, until then a follower, writes its vote, a local fact, and as the new leader its own global record 7. Node A comes back as a follower and appends RecordRejected, a local fact naming its first record 7, and then node B's record 7. The files differ, and reading the global records that count gives 5, 6, 7 on both](/images/gregoreo-11/rejected-record.svg)
 
 The sender loses nothing here. Node A never answered the request, since an
 answer waits until a majority has the record, and an unanswered batch is

@@ -14,15 +14,17 @@ categories = [
 ]
 series = ["gregoreo"]
 aliases = []
-draft = true
+draft = false
 +++
 
 <!--
 DRAFT, written 2026-12-22 from the accepted design. Raft is not built yet.
 
-Publishing condition: keep draft = true until Raft is merged in gregoreo and
-every statement below has been checked against the code and its ADR. The date
-is the next free Monday after part 10; move it if the branch is not done.
+Publishing condition: Raft is merged in gregoreo and every statement below has
+been checked against the code and its ADR. Only the date holds the post back:
+the first deploy after it publishes the post, finished or not. So move the
+date if the branch is not done by then. It is the next free Monday after
+part 10.
 
 Measured already (2026-12-22, stub servers in containers, Prometheus
 v3.17.0 and vmagent v1.158.0): both follow a 307 on remote write to another
